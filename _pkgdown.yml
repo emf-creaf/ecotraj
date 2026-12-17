@@ -38,6 +38,10 @@ navbar:
       - text: Ecological Quality Assessment
       - text: Introduction to Ecological Quality Assessment (EQA)
         href: articles/IntroductionEQA.html
+      - text: -------
+      - text: Two-Level Trajectory Analysis of Telemetry Data
+      - text: Introduction to Two-Level Trajectory Analysis of Telemetry Data (2TAT)
+        href: articles/Introduction2TAT.html
 
 articles:
 - title: Ecological Trajectory Analysis

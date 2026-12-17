@@ -12,7 +12,7 @@
 #' @format furseals is an object of class data.frame composed of 1414 observations and 8 variables.
 #'
 #' \describe{
-#'  \item{ID_SITA}{Fur seal ID used by Sturbois et al. (under review), from 1 to 47}
+#'  \item{ID_SITA}{Fur seal ID used by Sturbois et al. (2021), from 1 to 47}
 #'  \item{ID}{Fur seal ID used by \enc{Kernaléguen}{Kernaleguen} et al. (2015) in the initial data set.}
 #'  \item{Species}{Fur seal species: the Antarctic fur seal Arctocephalus gazella or the subantarctic fur seal A. tropicalis.}
 #'  \item{Sexe}{Fur seal gender, either 'Male' or 'Female'.}
@@ -29,6 +29,7 @@
 #' @keywords data
 #' @references 
 #' \enc{Kernaléguen}{Kernaleguen}, L., Arnould, J.P.Y., Guinet, C., Cherel, Y., 2015. Determinants of individual foraging specialization inlarge marine vertebrates, the Antarctic and subantarctic fur seals. Journal of Animal Ecology 1081–1091.
+#' Sturbois A, Cucherousset J, \enc{De Cáceres}{De Caceres} M, Desroy N, Riera P, Carpentier A, Quillien N, Grall J, Espinasse B, Cherel Y, Schaal G (2021). Stable Isotope Trajectory Analysis (SITA) : A new approach to quantify and visualize dynamics in stable isotope studies. Ecological Monographs, 92, e1501. 
 NULL
 #' pike dataset
 #'

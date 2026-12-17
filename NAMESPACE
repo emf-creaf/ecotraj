@@ -45,22 +45,30 @@ export(trajectorySpeeds2D)
 export(trajectoryWindowMetrics)
 export(variationDecomposition)
 importFrom(MASS,ginv)
-importFrom(Rcpp,evalCpp)
-importFrom(Rcpp,sourceCpp)
-importFrom(grDevices,col2rgb)
-importFrom(grDevices,rgb)
-importFrom(graphics,arrows)
-importFrom(graphics,par)
-importFrom(graphics,points)
-importFrom(graphics,polygon)
-importFrom(graphics,rect)
-importFrom(graphics,segments)
-importFrom(graphics,text)
-importFrom(stats,as.dist)
-importFrom(stats,cmdscale)
-importFrom(stats,cor.test)
-importFrom(stats,dist)
-importFrom(stats,model.matrix)
-importFrom(stats,quantile)
+importFrom(Rcpp,
+  evalCpp,
+  sourceCpp
+)
+importFrom(grDevices,
+  col2rgb,
+  rgb
+)
+importFrom(graphics,
+  arrows,
+  par,
+  points,
+  polygon,
+  rect,
+  segments,
+  text
+)
+importFrom(stats,
+  as.dist,
+  cmdscale,
+  cor.test,
+  dist,
+  model.matrix,
+  quantile
+)
 importFrom(utils,combn)
 useDynLib(ecotraj, .registration = TRUE)

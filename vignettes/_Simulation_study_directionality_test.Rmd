@@ -1,0 +1,275 @@
+---
+title: "Simulation study for directionality test"
+author: "Nicolas Djeghri"
+date: "`r Sys.Date()`"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE, warning = FALSE, message = FALSE)
+```
+
+## Introduction
+The goal here is to test whether the convergence/divergence tests performed by \code{trajectoryConvergence} give the expected results with simulation of convergence/divergence but also "pursuit" "catch-up" and "escape".
+
+Let's start by calling the package and preparing the list that will contain the general results.
+```{r}
+library(ecotraj)
+library(colourvalues)
+MetaMatRes <- list()
+```
+
+## Generating simulated dynamics
+We will need to generate a lot of simulated trajectories so we build a function that allows doing that. \code{TwinTrajGen} generates two trajectories with possibility to adjust dimensionality, noise and speeds. The trajectories will start at some initial coordinates and move towards (or away if speed is negative) attractors (one for each trajectories but they can be at the same position).
+
+```{r}
+TrajGen <- function(coord.init = c(1,0),
+                    coord.attractor = c(0,0),
+                    speed = 0.001,
+                    sampling.effort = 100,
+                    noise.mode = "sampling",
+                    random.walk = FALSE,
+                    noise = 0.01,
+                    size.traj = 1000){
+  if ((length(coord.init)!=length(coord.attractor))){
+    stop("coord.init and coord.attractor must have the same length.")
+  } 
+  if ((noise.mode!="autocorrelated")&(noise.mode!="sampling")){
+    stop("noise.mode can take two values, autocorrelated or sampling.")
+  }
+  TrajMat <- rbind(coord.init,matrix(NA,size.traj-1,length(coord.init)))
+  
+  if (noise.mode == "autocorrelated"){
+    for (i in 2:size.traj){
+      if (sum(TrajMat[i-1,]-coord.attractor)==0 || random.walk){
+        TrajMat[i,] <- TrajMat[i-1,]+rnorm(length(coord.init),sd=noise)
+      }else{
+        TrajMat[i,] <- TrajMat[i-1,]-(((TrajMat[i-1,]-coord.attractor)/sqrt(sum((TrajMat[i-1,]-coord.attractor)^2)))*speed)+rnorm(length(coord.init),sd=noise)
+      }
+    }
+  }
+  if (noise.mode == "sampling"){
+    for (i in 2:size.traj){
+      if (sum(TrajMat[i-1,]-coord.attractor)==0){
+        TrajMat[i,] <- TrajMat[i-1,]
+      }else{
+        TrajMat[i,] <- TrajMat[i-1,]-(((TrajMat[i-1,]-coord.attractor)/sqrt(sum((TrajMat[i-1,]-coord.attractor)^2)))*speed)
+      }
+    }
+    TrajMat <- TrajMat + matrix(rnorm(length(coord.init)*size.traj,sd=noise),size.traj,length(coord.init))
+  }
+  Traj <- list()
+  Traj$traj <- TrajMat
+  rownames(Traj$traj) <- as.character(1:nrow(Traj$traj))
+  Traj$sites <- rep("Traj",size.traj)
+  Traj$times <- 1:size.traj
+  
+  sampling <- round(seq(1,size.traj,length.out=sampling.effort))
+  sampling <- Traj$times%in%sampling
+  
+  Traj$traj <- Traj$traj[sampling,]
+  Traj$sites <- Traj$sites[sampling]
+  Traj$times <- Traj$times[sampling]
+  return(Traj)
+}
+
+
+```
+
+
+##Build a function that will allow to display the results:
+```{r}
+DisplayTest <- function(matRes,text=TRUE){
+  plot(NA,NA,xlim=c(0,ncol(matRes)),ylim=c(0,nrow(matRes)),
+       xlab="Noise factor",ylab="Sampling effort",axes=F,xaxs="i",yaxs="i",asp=1)
+  rect(xleft = rep(0:(ncol(matRes)-1),each=nrow(matRes)),
+      xright = rep(1:ncol(matRes),each=nrow(matRes)),
+      ybottom = rep(0:(nrow(matRes)-1),ncol(matRes)),
+      ytop = rep(1:nrow(matRes),ncol(matRes)),
+      col = colour_values(c(as.vector(matRes),0,1),palette = "viridis")[1:length(matRes)],
+      border=NA)
+  if (text==TRUE){
+    colText <- rep("black",length(matRes))
+    colText[as.vector(matRes)<0.5] <- "white"
+    text(x= rep(0:(ncol(matRes)-1)+0.5,each=nrow(matRes)),
+         y=rep(0:(nrow(matRes)-1)+0.5,ncol(matRes)),
+         round(as.vector(matRes),2),col=colText)
+  }
+  axis(side = 1,at = 1:ncol(matRes)-0.5,labels = colnames(matRes))
+  axis(side = 2,at = 1:nrow(matRes)-0.5,labels = rownames(matRes),las=1)
+  box()
+}
+
+```
+
+
+## Testing how permutation tests for directionality hold under different sampling efforts
+In all tested scenarios we will simulate different noise and sampling efforts replicated 1000 times.
+```{r}
+replicates <- 100
+nperm  <- 199
+samplingEfforts <- c(5,10,15,20)
+noises <- c(0.01,0.1,0.2,0.5,1)
+```
+
+# Scenario with a directional trajectory
+
+```{r fig = TRUE, fig.height=7, fig.width=7, fig.align = "center"}
+MetaMatRes$DirectionalTEST <- matrix(NA,length(samplingEfforts),length(noises))
+colnames(MetaMatRes$DirectionalTEST) <- as.character(noises)
+rownames(MetaMatRes$DirectionalTEST) <- as.character(samplingEfforts)
+MetaMatRes$DirectionalDIR <- MetaMatRes$DirectionalTEST
+
+layout(matrix(1:(length(samplingEfforts)*length(noises)),length(samplingEfforts),length(noises),byrow=T))
+
+par(mar=c(0.5,0.5,0.5,0.5),col.axis="white")
+for (samplingEffort in samplingEfforts){
+  for (noise in noises){
+    cat(paste0(" Sampling effort: ", samplingEffort, " Noise: ", noise, "\n"))
+    tests <- integer(0)
+    dirs <- numeric(0)
+    scenarios <- integer(0)
+    for (i in 1:replicates){
+      traj <- TrajGen(noise = noise,sampling.effort = samplingEffort,
+                      coord.init = c(1,0),coord.attractor = c(0,0))
+    
+      traj <- defineTrajectories(d = dist(traj$traj),
+                                 sites = traj$sites,
+                                 times = traj$times)
+      
+      test <- trajectoryDirectionality(traj,nperm=nperm)
+      
+      tests <- c(tests,as.numeric(test$p.value<=0.05))
+      dirs <- c(dirs, test$directionality)
+    }
+    trajectoryPCoA(traj,length=0.1)
+    MetaMatRes$DirectionalTEST[as.character(samplingEffort),as.character(noise)] <- sum(tests)/replicates
+    MetaMatRes$DirectionalDIR[as.character(samplingEffort),as.character(noise)] <- sum(dirs)/replicates
+    
+  }
+}
+```
+And the summary plot:
+```{r fig = TRUE, fig.height=5, fig.width=5, fig.align = "center"}
+par(mar=c(4,4,0.5,0.5))
+DisplayTest(MetaMatRes$DirectionalTEST)
+```
+
+```{r fig = TRUE, fig.height=5, fig.width=5, fig.align = "center"}
+par(mar=c(4,4,0.5,0.5))
+DisplayTest(MetaMatRes$DirectionalDIR)
+```
+
+
+# Scenario with a non-directional trajectory
+
+```{r fig = TRUE, fig.height=7, fig.width=7, fig.align = "center"}
+MetaMatRes$NonDirectionalTEST <- matrix(NA,length(samplingEfforts),length(noises))
+colnames(MetaMatRes$NonDirectionalTEST) <- as.character(noises)
+rownames(MetaMatRes$NonDirectionalTEST) <- as.character(samplingEfforts)
+MetaMatRes$NonDirectionalDIR <- MetaMatRes$NonDirectionalTEST
+
+layout(matrix(1:(length(samplingEfforts)*length(noises)),length(samplingEfforts),length(noises),byrow=T))
+
+par(mar=c(0.5,0.5,0.5,0.5),col.axis="white")
+for (samplingEffort in samplingEfforts){
+  for (noise in noises){
+    cat(paste0("Non-directional. Sampling effort: ", samplingEffort, " Noise: ", noise, "\n"))
+    tests <- integer(0)
+    dirs <- numeric(0)
+    scenarios <- integer(0)
+    for (i in 1:replicates){
+      traj <- TrajGen(noise = noise,sampling.effort = samplingEffort,
+                      coord.init = c(0,0),coord.attractor = c(0,0))
+    
+      traj <- defineTrajectories(d = dist(traj$traj),
+                                 sites = traj$sites,
+                                 times = traj$times)
+      
+      test <- trajectoryDirectionality(traj,nperm=nperm)
+      
+      tests <- c(tests,as.numeric(test$p.value<=0.05))
+      dirs <- c(dirs, test$directionality)
+    }
+    trajectoryPCoA(traj,length=0.1)
+    MetaMatRes$NonDirectionalTEST[as.character(samplingEffort),as.character(noise)] <- sum(tests)/replicates
+    MetaMatRes$NonDirectionalDIR[as.character(samplingEffort),as.character(noise)] <- sum(dirs)/replicates
+  }
+}
+```
+
+And the summary plot:
+```{r fig = TRUE, fig.height=5, fig.width=5, fig.align = "center"}
+par(mar=c(4,4,0.5,0.5))
+DisplayTest(MetaMatRes$NonDirectionalTEST)
+```
+```{r fig = TRUE, fig.height=5, fig.width=5, fig.align = "center"}
+par(mar=c(4,4,0.5,0.5))
+DisplayTest(MetaMatRes$NonDirectionalDIR)
+```
+
+```{r}
+mean(MetaMatRes$NonDirectionalTEST)
+```
+
+```{r}
+mean(MetaMatRes$NonDirectionalDIR)
+```
+
+# Scenario with a non-directional autocorrelated (random walk) trajectory
+
+```{r fig = TRUE, fig.height=7, fig.width=7, fig.align = "center"}
+MetaMatRes$RandomWalkDIR <- matrix(NA,length(samplingEfforts),length(noises))
+colnames(MetaMatRes$RandomWalkDIR) <- as.character(noises)
+rownames(MetaMatRes$RandomWalkDIR) <- as.character(samplingEfforts)
+
+MetaMatRes$RandomWalkTEST <- MetaMatRes$RandomWalkDIR
+
+layout(matrix(1:(length(samplingEfforts)*length(noises)),length(samplingEfforts),length(noises),byrow=T))
+
+par(mar=c(0.5,0.5,0.5,0.5),col.axis="white")
+for (samplingEffort in samplingEfforts){
+  for (noise in noises){
+    cat(paste0("Random (autocorrelated) walk. Sampling effort: ", samplingEffort, " Noise: ", noise, "\n"))
+    tests <- integer(0)
+    dirs <- numeric(0)
+    scenarios <- integer(0)
+    for (i in 1:replicates){
+      traj <- TrajGen(noise = noise,sampling.effort = samplingEffort,
+                      coord.init = c(0,0),coord.attractor = c(0,0),
+                      noise.mode = "autocorrelated", random.walk = TRUE)
+    
+      traj <- defineTrajectories(d = dist(traj$traj),
+                                 sites = traj$sites,
+                                 times = traj$times)
+      
+      test <- trajectoryDirectionality(traj,nperm=nperm)
+      
+      tests <- c(tests,as.numeric(test$p.value<=0.05))
+      dirs <- c(dirs, test$directionality)
+    }
+    trajectoryPCoA(traj,length=0.1)
+    MetaMatRes$RandomWalkTEST[as.character(samplingEffort),as.character(noise)] <- sum(tests)/replicates
+    MetaMatRes$RandomWalkDIR[as.character(samplingEffort),as.character(noise)] <- sum(dirs)/replicates
+  }
+}
+```
+
+And the summary plot:
+```{r fig = TRUE, fig.height=5, fig.width=5, fig.align = "center"}
+par(mar=c(4,4,0.5,0.5))
+DisplayTest(MetaMatRes$RandomWalkTEST)
+```
+
+```{r fig = TRUE, fig.height=5, fig.width=5, fig.align = "center"}
+par(mar=c(4,4,0.5,0.5))
+DisplayTest(MetaMatRes$RandomWalkDIR)
+```
+
+```{r}
+mean(MetaMatRes$RandomWalkTEST)
+```
+
+```{r}
+mean(MetaMatRes$RandomWalkDIR)
+```

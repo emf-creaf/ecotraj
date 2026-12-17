@@ -331,7 +331,7 @@ ggplot(data=NCline,aes(x=Time_from_present,y=Net_changes,color=Clusters))+
 #### 3.3.3 Angle $`\alpha`$ trajectory roses of Fur seals trajectory cluster.
 
 In this sub-section, we plot the distribution of Angle $`\alpha`$ values
-in a trajectory rose  
+in a trajectory rose\
 We prepare the data set to compute the trajectory rose and transform to
 a long data structure. We create a vector of direction to class Angle
 $`\alpha`$ values by range of 15°:

@@ -9,7 +9,7 @@ and 8 variables.
 
 - ID_SITA:
 
-  Fur seal ID used by Sturbois et al. (under review), from 1 to 47
+  Fur seal ID used by Sturbois et al. (2021), from 1 to 47
 
 - ID:
 
@@ -61,7 +61,11 @@ were selected.
 Kernaléguen, L., Arnould, J.P.Y., Guinet, C., Cherel, Y., 2015.
 Determinants of individual foraging specialization inlarge marine
 vertebrates, the Antarctic and subantarctic fur seals. Journal of Animal
-Ecology 1081–1091.
+Ecology 1081–1091. Sturbois A, Cucherousset J, De Cáceres M, Desroy N,
+Riera P, Carpentier A, Quillien N, Grall J, Espinasse B, Cherel Y,
+Schaal G (2021). Stable Isotope Trajectory Analysis (SITA) : A new
+approach to quantify and visualize dynamics in stable isotope studies.
+Ecological Monographs, 92, e1501.
 
 ## Author
 

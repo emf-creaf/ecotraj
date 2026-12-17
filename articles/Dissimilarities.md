@@ -288,9 +288,6 @@ pcoa<-trajectoryPCoA(subsetTrajectories(x, "1"),
                      length=0.1, axes=c(1,2), survey.labels = TRUE)
 ```
 
-    ## Warning in cmdscale(d, eig = TRUE, add = TRUE, k = nrow(as.matrix(d)) - : only
-    ## 11 of the first 12 eigenvalues are > 0
-
     ## Warning in arrows(x[niini], y[niini], x[nifin], y[nifin], ...): zero-length
     ## arrow is of indeterminate angle and so skipped
 

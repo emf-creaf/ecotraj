@@ -25,3 +25,8 @@
 
 - [Introduction to Ecological Quality Assessment
   (EQA)](https://emf-creaf.github.io/ecotraj/articles/IntroductionEQA.md):
+
+### Two-Level Trajectory Analysis of Telemetry Data
+
+- [Two-Level Trajectory Analysis of Telemetry Data
+  (2TAT)](https://emf-creaf.github.io/ecotraj/articles/Introduction2TAT.md):

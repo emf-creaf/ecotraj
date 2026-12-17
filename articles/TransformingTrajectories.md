@@ -284,6 +284,9 @@ trajectoryPCoA(subsetTrajectories(avoca_x_inter, "4"),
                length=0.1, lwd=2, time.labels = TRUE)
 ```
 
+    ## Warning in cmdscale(d, eig = TRUE, add = TRUE, k = nrow(as.matrix(d)) - : only
+    ## 8 of the first 9 eigenvalues are > 0
+
 ![](TransformingTrajectories_files/figure-html/trajectory_8-1.png)
 
 ``` r
@@ -521,6 +524,9 @@ We can see the effect of the new centering using:
 trajectoryPCoA(x_cent_excluded, traj.colors = c("green","red", "blue"), lwd = 2,
                survey.labels = T)
 ```
+
+    ## Warning in cmdscale(d, eig = TRUE, add = TRUE, k = nrow(as.matrix(d)) - : only
+    ## 10 of the first 11 eigenvalues are > 0
 
 ![](TransformingTrajectories_files/figure-html/unnamed-chunk-31-1.png)
 

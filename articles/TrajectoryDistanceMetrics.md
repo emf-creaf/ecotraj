@@ -124,6 +124,9 @@ trajectoryPCoA(x,
                time.labels = TRUE)
 ```
 
+    ## Warning in cmdscale(d, eig = TRUE, add = TRUE, k = nrow(as.matrix(d)) - : only
+    ## 6 of the first 7 eigenvalues are > 0
+
 ![](TrajectoryDistanceMetrics_files/figure-html/unnamed-chunk-2-1.png)
 
 The two trajectories have the same lengths and speeds:

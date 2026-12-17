@@ -1,15 +1,16 @@
-pandoc: 3.8.3
+pandoc: '3.10'
 pkgdown: 2.2.1
 pkgdown_sha: ~
 articles:
   Dissimilarities: Dissimilarities.html
+  Introduction2TAT: Introduction2TAT.html
   IntroductionCETA: IntroductionCETA.html
   IntroductionEQA: IntroductionEQA.html
   IntroductionETA: IntroductionETA.html
   SITA: SITA.html
   TrajectoryDistanceMetrics: TrajectoryDistanceMetrics.html
   TransformingTrajectories: TransformingTrajectories.html
-last_built: 2026-09-02T12:17Z
+last_built: 2026-12-17T17:27Z
 urls:
   reference: https://emf-creaf.github.io/ecotraj/reference
   article: https://emf-creaf.github.io/ecotraj/articles

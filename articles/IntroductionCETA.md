@@ -37,7 +37,7 @@ addressed with clever use of the more general ETA framework.
 
 In this vignette you will learn how to use the specific functions
 designed for CETA, and how to combine them with the wider ETA framework
-to obtain metrics describing cyclical trajectories.  
+to obtain metrics describing cyclical trajectories.\
 Let’s first call the package:
 
 ``` r
@@ -655,7 +655,7 @@ x_northseaZoo <- defineTrajectories(d = northseaZoo$Dist,
 
 From now on, if you are executing the code live, bear with us a little
 bit as the time series are rather long, so your computer may need some
-time to display the graphics or compute some metrics.  
+time to display the graphics or compute some metrics.\
 As before, we can use the
 [`trajectoryPCoA()`](https://emf-creaf.github.io/ecotraj/reference/trajectoryPlot.md)
 function to display the two cyclical trajectories:
@@ -851,7 +851,7 @@ legend(x="topleft",col=c("blue","red"),pch=15,unique(northseaZoo$sites))
 However, this is perhaps not the best use of the concept of second-stage
 trajectory analysis. Indeed the trajectories above are in fact very
 similar to the trajectories obtained by simply joining the center of
-cycles of cycles (not shown here).  
+cycles of cycles (not shown here).\
 Where second-stage trajectory analysis may be more precious is when it
 is used on dissimilarities between centered cycles as such:
 

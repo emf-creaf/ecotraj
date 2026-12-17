@@ -59,7 +59,10 @@ articles:
 - title: Ecological Quality Assessment
   contents:
     - starts_with("IntroductionEQA")
-
+- title: Two-Level Trajectory Analysis of Telemetry Data
+  contents:
+    - starts_with("Introduction2TAT")
+    
 reference:
 - title: Datasets
   desc:  Example datasets

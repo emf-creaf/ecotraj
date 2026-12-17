@@ -2,9 +2,12 @@
 % Please edit documentation in R/documentation2TAT.R
 \docType{data}
 \encoding{UTF-8}
-\name{redtraj_LimMoez}
+\name{shorebirds}
+\alias{shorebirds}
 \alias{redtraj_LimMoez}
-\title{Shorebird trajectory dataset}
+\alias{Ds_LimMoez}
+\alias{Traj_metrics_LimMoez}
+\title{Shorebirds dataset}
 \format{
 redtraj_LimMoez ...
 

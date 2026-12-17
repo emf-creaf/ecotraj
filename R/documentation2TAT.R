@@ -1,4 +1,4 @@
-#' Shorebird trajectory dataset
+#' Shorebirds dataset
 #'
 #' This is ... 
 #' 
@@ -10,48 +10,20 @@
 #'  \item{species}{...}
 #' }
 #'
-#' @name redtraj_LimMoez
-#' @aliases redtraj_LimMoez 
+#' @name shorebirds
+#' @aliases redtraj_LimMoez Ds_LimMoez Traj_metrics_LimMoez
 #' @docType data
 #' @author 
 #' @keywords data
 #' @references 
 NULL
-
-#' Shorebird sub-trajectory dissimilarity matrix
-#'
-#' This is ... 
-#'
-#' @encoding UTF-8
-#' @name Ds_LimMoez
-#' @aliases Ds_LimMoez 
-#' @docType data
-#' @author 
-#' @keywords data
-#' @references 
-NULL
-
-#' Shorebird trajectory metrics
-#'
-#' This is ... 
-#'
-#' @encoding UTF-8
-#' @name Traj_metrics_LimMoez
-#' @aliases Traj_metrics_LimMoez 
-#' @docType data
-#' @author 
-#' @keywords data
-#' @references 
-NULL
-
-
 
 #' Brent Geese trajectory metrics
 #'
 #' This is ... 
 #'
 #' @encoding UTF-8
-#' @name Traj_GF_metrics_ALL_BC
+#' @name brentgeese
 #' @aliases Traj_GF_metrics_ALL_BC 
 #' @docType data
 #' @author 

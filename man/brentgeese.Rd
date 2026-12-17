@@ -2,9 +2,10 @@
 % Please edit documentation in R/documentation2TAT.R
 \docType{data}
 \encoding{UTF-8}
-\name{Traj_metrics_LimMoez}
-\alias{Traj_metrics_LimMoez}
-\title{Shorebird trajectory metrics}
+\name{brentgeese}
+\alias{brentgeese}
+\alias{Traj_GF_metrics_ALL_BC}
+\title{Brent Geese trajectory metrics}
 \description{
 This is ...
 }

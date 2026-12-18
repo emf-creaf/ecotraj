@@ -1,5 +1,6 @@
 <urlset xmlns = 'http://www.sitemaps.org/schemas/sitemap/0.9'>
 <url><loc>https://emf-creaf.github.io/ecotraj/404.html</loc></url>
+<url><loc>https://emf-creaf.github.io/ecotraj/CLAUDE.html</loc></url>
 <url><loc>https://emf-creaf.github.io/ecotraj/articles/Dissimilarities.html</loc></url>
 <url><loc>https://emf-creaf.github.io/ecotraj/articles/Introduction2TAT.html</loc></url>
 <url><loc>https://emf-creaf.github.io/ecotraj/articles/IntroductionCETA.html</loc></url>
@@ -33,6 +34,7 @@
 <url><loc>https://emf-creaf.github.io/ecotraj/reference/subsetTrajectories.html</loc></url>
 <url><loc>https://emf-creaf.github.io/ecotraj/reference/trajectoryComparison.html</loc></url>
 <url><loc>https://emf-creaf.github.io/ecotraj/reference/trajectoryConvergencePlot.html</loc></url>
+<url><loc>https://emf-creaf.github.io/ecotraj/reference/trajectoryCorrelation.html</loc></url>
 <url><loc>https://emf-creaf.github.io/ecotraj/reference/trajectoryCyclical.html</loc></url>
 <url><loc>https://emf-creaf.github.io/ecotraj/reference/trajectoryCyclicalPlots.html</loc></url>
 <url><loc>https://emf-creaf.github.io/ecotraj/reference/trajectoryMetrics.html</loc></url>

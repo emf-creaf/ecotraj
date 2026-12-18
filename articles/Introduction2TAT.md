@@ -339,6 +339,10 @@ fviz_dend(
   )
 ```
 
+    ## Registered S3 method overwritten by 'dendextend':
+    ##   method     from 
+    ##   rev.hclust vegan
+
 ![](Introduction2TAT_files/figure-html/unnamed-chunk-3-1.png)
 
 The nine trajectory clusters identified by the hierarchical

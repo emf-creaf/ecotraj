@@ -79,6 +79,8 @@ framework:
 | [`trajectoryAngles2D()`](https://emf-creaf.github.io/ecotraj/reference/trajectoryMetrics.md) | Calculates the angle between consecutive pairs of directed segments or between segments of ordered triplets of points from 2D coordinates. |
 | [`trajectoryConvergence()`](https://emf-creaf.github.io/ecotraj/reference/trajectoryComparison.md) | Performs the Mann-Kendall trend test on (1) the distances between trajectories; (2) the distance between points of one trajectory to the other; or (3) the variance of states among trajectories. |
 | [`trajectoryCorrespondence()`](https://emf-creaf.github.io/ecotraj/reference/trajectoryComparison.md) | Performs a permutation test of pairwise dynamic correspondence between trajectories sensitive to trajectory shape and movement direction. |
+| [`trajectoryCorrelation()`](https://emf-creaf.github.io/ecotraj/reference/trajectoryCorrelation.md) | Mantel correlation between the state distance matrices of two trajectory objects. |
+| [`trajectoryWindowCorrelation()`](https://emf-creaf.github.io/ecotraj/reference/trajectoryCorrelation.md) | Mantel correlation between the state distance matrices of two trajectory objects, calculated on moving windows. |
 | [`trajectoryRMA()`](https://emf-creaf.github.io/ecotraj/reference/trajectoryRMA.md) | Tests and qualifies the relative movements of ecological trajectories. |
 | [`trajectoryInternalVariation()`](https://emf-creaf.github.io/ecotraj/reference/trajectoryMetrics.md) | Assesses the internal variability within each trajectory. |
 | [`trajectoryDistances()`](https://emf-creaf.github.io/ecotraj/reference/trajectoryComparison.md) | Estimates distances between pairs of ecosystem trajectories. |

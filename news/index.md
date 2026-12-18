@@ -1,5 +1,12 @@
 # Changelog
 
+## ecotraj 1.2.3
+
+- New function trajectoryCorrelation() to perform a Mantel test between
+  the state distances of two trajectory objects (uses vegan::mantel()).
+  New function trajectoryWindowCorrelation() to calculate it on moving
+  windows.
+
 ## ecotraj 1.2.2
 
 CRAN release: 2026-06-18

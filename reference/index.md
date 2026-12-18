@@ -74,6 +74,9 @@ Set of functions to compare trajectories
 - [`trajectoryRMAPlot()`](https://emf-creaf.github.io/ecotraj/reference/trajectoryRMAPlot.md)
   : Heat map-like plots for Relative Trajectory Movement Assessment
   (RTMA)
+- [`trajectoryCorrelation()`](https://emf-creaf.github.io/ecotraj/reference/trajectoryCorrelation.md)
+  [`trajectoryWindowCorrelation()`](https://emf-creaf.github.io/ecotraj/reference/trajectoryCorrelation.md)
+  : Trajectory Mantel correlation
 - [`dynamicVariation()`](https://emf-creaf.github.io/ecotraj/reference/dynamicVariation.md)
   [`variationDecomposition()`](https://emf-creaf.github.io/ecotraj/reference/dynamicVariation.md)
   : Dynamic variation and variation decomposition

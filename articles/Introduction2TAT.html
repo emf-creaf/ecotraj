@@ -81,7 +81,7 @@ trajectories to movement metrics</h3>
                         <h4 data-toc-skip class="author">Anthony
 Sturbois</h4>
             
-            <h4 data-toc-skip class="date">2026-12-17</h4>
+            <h4 data-toc-skip class="date">2026-12-18</h4>
       
       <small class="dont-index">Source: <a href="https://github.com/emf-creaf/ecotraj/blob/HEAD/vignettes/Introduction2TAT.Rmd" class="external-link"><code>vignettes/Introduction2TAT.Rmd</code></a></small>
       <div class="d-none name"><code>Introduction2TAT.Rmd</code></div>
@@ -374,6 +374,9 @@ trajectory resemblance.</p>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/theme.html" class="external-link">theme</a></span><span class="op">(</span></span>
 <span>    axis.text.x <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html" class="external-link">element_text</a></span><span class="op">(</span>size <span class="op">=</span> <span class="fl">8</span>, angle <span class="op">=</span> <span class="fl">90</span>, hjust <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
 <span>  <span class="op">)</span></span></code></pre></div>
+<pre><code><span><span class="co">## Registered S3 method overwritten by 'dendextend':</span></span>
+<span><span class="co">##   method     from </span></span>
+<span><span class="co">##   rev.hclust vegan</span></span></code></pre>
 <p><img src="Introduction2TAT_files/figure-html/unnamed-chunk-3-1.png" class="r-plt" alt="" width="700"></p>
 <p>The nine trajectory clusters identified by the hierarchical
 classification pointed an individual and species segregation in the
@@ -396,7 +399,7 @@ more dissimilar ones.</p>
 <p>We first display the complete matrix, then focus on within-species
 comparisons. The lower triangle is removed to avoid displaying the same
 pairwise comparison twice.</p>
-<div class="sourceCode" id="cb30"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb31"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co">#Heatmap displaying trajectory dissimilarity values for all species</span></span>
 <span><span class="va">redtraj_LimMoez</span><span class="op">&lt;-</span><span class="va">redtraj_LimMoez</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/order.html" class="external-link">order</a></span><span class="op">(</span><span class="va">redtraj_LimMoez</span><span class="op">$</span><span class="va">time_tide</span><span class="op">)</span>,<span class="op">]</span></span>
 <span></span>
@@ -454,7 +457,7 @@ the bay was observed. Higher similarity values were observed among
 Turnstones compared to Whimbrels and above all Red knots, which were
 characterised by an important inter-individual variability.</p>
 <p>Heatmap displaying trajectory dissimilarity values for knots:</p>
-<div class="sourceCode" id="cb32"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb33"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">DS_melt_knot</span><span class="op">&lt;-</span><span class="va">DS_melt</span><span class="op">[</span><span class="va">DS_melt</span><span class="op">$</span><span class="va">sp1</span> <span class="op">==</span> <span class="st">"Redknot"</span> <span class="op">&amp;</span> <span class="va">DS_melt</span><span class="op">$</span><span class="va">sp2</span> <span class="op">==</span> <span class="st">"Redknot"</span>,<span class="op">]</span></span>
 <span></span>
 <span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">DS_melt_knot</span><span class="op">[</span><span class="va">DS_melt_knot</span><span class="op">$</span><span class="va">lower_tri</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="st">"FALSE"</span>,<span class="op">]</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>x<span class="op">=</span><span class="va">Var2</span>, y<span class="op">=</span><span class="va">Var1</span>, fill<span class="op">=</span><span class="va">value</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span> </span>
@@ -470,7 +473,7 @@ characterised by an important inter-individual variability.</p>
 <span>        legend.text <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html" class="external-link">element_text</a></span><span class="op">(</span>size<span class="op">=</span><span class="fl">12</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <p><img src="Introduction2TAT_files/figure-html/unnamed-chunk-5-1.png" class="r-plt" alt="" width="700"></p>
 <p>Heatmap displaying trajectory dissimilarity values for Whimbrels:</p>
-<div class="sourceCode" id="cb33"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb34"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">DS_melt_whimbrel</span><span class="op">&lt;-</span><span class="va">DS_melt</span><span class="op">[</span><span class="va">DS_melt</span><span class="op">$</span><span class="va">sp1</span> <span class="op">==</span> <span class="st">"Whimbrel"</span> <span class="op">&amp;</span> <span class="va">DS_melt</span><span class="op">$</span><span class="va">sp2</span> <span class="op">==</span> <span class="st">"Whimbrel"</span>,<span class="op">]</span></span>
 <span></span>
 <span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">DS_melt_whimbrel</span><span class="op">[</span><span class="va">DS_melt_whimbrel</span><span class="op">$</span><span class="va">lower_tri</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="st">"FALSE"</span>,<span class="op">]</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>x<span class="op">=</span><span class="va">Var2</span>, y<span class="op">=</span><span class="va">Var1</span>, fill<span class="op">=</span><span class="va">value</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span> </span>
@@ -486,7 +489,7 @@ characterised by an important inter-individual variability.</p>
 <span>        legend.text <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html" class="external-link">element_text</a></span><span class="op">(</span>size<span class="op">=</span><span class="fl">12</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <p><img src="Introduction2TAT_files/figure-html/unnamed-chunk-6-1.png" class="r-plt" alt="" width="700">
 Heatmap displaying trajectory dissimilarity values for turnstone:</p>
-<div class="sourceCode" id="cb34"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb35"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">DS_melt_turnstone</span><span class="op">&lt;-</span><span class="va">DS_melt</span><span class="op">[</span><span class="va">DS_melt</span><span class="op">$</span><span class="va">sp1</span> <span class="op">==</span> <span class="st">"Turnstone"</span> <span class="op">&amp;</span> <span class="va">DS_melt</span><span class="op">$</span><span class="va">sp2</span> <span class="op">==</span> <span class="st">"Turnstone"</span>,<span class="op">]</span></span>
 <span></span>
 <span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">DS_melt_turnstone</span><span class="op">[</span><span class="va">DS_melt_turnstone</span><span class="op">$</span><span class="va">lower_tri</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="st">"FALSE"</span>,<span class="op">]</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>x<span class="op">=</span><span class="va">Var2</span>, y<span class="op">=</span><span class="va">Var1</span>, fill<span class="op">=</span><span class="va">value</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span> </span>
@@ -508,7 +511,7 @@ Heatmap displaying trajectory dissimilarity values for turnstone:</p>
 <p>Maps help connect the numerical results back to the landscape in
 which movements take place. We overlay the telemetry locations and
 trajectory paths on the spatial layer of Antioche Bay.</p>
-<div class="sourceCode" id="cb35"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb36"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co">#Mapping trajectories</span></span>
 <span><span class="co">#Shape file data set</span></span>
 <span><span class="va">Oler_Moez</span><span class="op">&lt;-</span><span class="fu"><a href="https://r-spatial.github.io/sf/reference/st_read.html" class="external-link">st_read</a></span><span class="op">(</span><span class="st">"TCH.shp"</span><span class="op">)</span></span></code></pre></div>
@@ -519,7 +522,7 @@ trajectory paths on the spatial layer of Antioche Bay.</p>
 <span><span class="co">## Dimension:     XY</span></span>
 <span><span class="co">## Bounding box:  xmin: 98282 ymin: 6046530 xmax: 1242421 ymax: 7110480</span></span>
 <span><span class="co">## Projected CRS: RGF93 Lambert 93</span></span></code></pre>
-<div class="sourceCode" id="cb37"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb38"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://r-spatial.github.io/sf/reference/st_as_sf.html" class="external-link">st_as_sf</a></span><span class="op">(</span><span class="va">Oler_Moez</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">## Simple feature collection with 23823 features and 6 fields</span></span>
 <span><span class="co">## Geometry type: LINESTRING</span></span>
@@ -549,7 +552,7 @@ trajectory paths on the spatial layer of Antioche Bay.</p>
 <span><span class="co">## 8  LINESTRING (1184378 6069866...</span></span>
 <span><span class="co">## 9  LINESTRING (1183468 6069192...</span></span>
 <span><span class="co">## 10 LINESTRING (1188424 6067173...</span></span></code></pre>
-<div class="sourceCode" id="cb39"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb40"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co">#Map and figures computations</span></span>
 <span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">Oler_Moez</span><span class="op">)</span><span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggsf.html" class="external-link">geom_sf</a></span><span class="op">(</span><span class="op">)</span><span class="op">+</span></span>
@@ -590,7 +593,7 @@ located on the north of the study area.</p>
 investigate whether individuals tend to use similar or contrasting
 movement patterns. The example below assumes that a table linking each
 telemetry record (or sub-trajectory) to its cluster is available.</p>
-<div class="sourceCode" id="cb40"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb41"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co">#Bar plot displaying trajectory cluster membership by individual</span></span>
 <span><span class="va">Count_Clust_ID</span><span class="op">&lt;-</span><span class="fu"><a href="https://rdrr.io/r/stats/aggregate.html" class="external-link">aggregate</a></span><span class="op">(</span><span class="va">redtraj_LimMoez</span><span class="op">$</span><span class="va">cluster</span>,by <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="va">redtraj_LimMoez</span><span class="op">$</span><span class="va">ID</span>, <span class="va">redtraj_LimMoez</span><span class="op">$</span><span class="va">species</span>,<span class="va">redtraj_LimMoez</span><span class="op">$</span><span class="va">cluster</span><span class="op">)</span> , FUN <span class="op">=</span> <span class="va">length</span><span class="op">)</span></span>
 <span><span class="va">Count_Clust_ID</span><span class="op">$</span><span class="va">x</span><span class="op">&lt;-</span><span class="va">Count_Clust_ID</span><span class="op">$</span><span class="va">x</span><span class="op">/</span><span class="fl">72</span></span>
@@ -626,7 +629,7 @@ to summarise their main gradients of variation.</p>
 identifiers and time variables are retained separately so that the
 resulting PCA scores can later be linked back to the original
 observations.</p>
-<div class="sourceCode" id="cb41"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb42"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">Traj_met</span><span class="op">&lt;-</span><span class="va">Traj_metrics_LimMoez</span><span class="op">[</span>,<span class="op">-</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">11</span><span class="op">:</span><span class="fl">12</span><span class="op">)</span><span class="op">]</span></span>
 <span></span>
 <span><span class="va">sites</span><span class="op">&lt;-</span><span class="va">Traj_met</span><span class="op">[</span>,<span class="fl">1</span><span class="op">]</span></span>
@@ -644,7 +647,7 @@ observations.</p>
 <span><span class="co">## Dim.3  1.2418634        15.523293                    77.64654</span></span>
 <span><span class="co">## Dim.4  0.7272597         9.090746                    86.73729</span></span>
 <span><span class="co">## Dim.5  0.5898280         7.372851                    94.11014</span></span></code></pre>
-<div class="sourceCode" id="cb43"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb44"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co">#plotting the factor map</span></span>
 <span></span>
 <span><span class="fu"><a href="https://rpkgs.datanovia.com/factoextra/reference/fviz_pca.html" class="external-link">fviz_pca_var</a></span><span class="op">(</span><span class="va">res.pca</span>, col.var<span class="op">=</span><span class="st">"contrib"</span>,</span>
@@ -652,18 +655,18 @@ observations.</p>
 <span>             repel <span class="op">=</span> <span class="cn">TRUE</span> <span class="co"># Avoid text overlapping</span></span>
 <span><span class="op">)</span></span></code></pre></div>
 <p><img src="Introduction2TAT_files/figure-html/unnamed-chunk-10-1.png" class="r-plt" alt="" width="700"></p>
-<div class="sourceCode" id="cb44"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb45"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">ind</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rpkgs.datanovia.com/factoextra/reference/get_pca.html" class="external-link">get_pca_ind</a></span><span class="op">(</span><span class="va">res.pca</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">xy</span><span class="op">&lt;-</span><span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="va">ind</span><span class="op">$</span><span class="va">coord</span>, nrow<span class="op">=</span><span class="fl">130</span>,ncol<span class="op">=</span><span class="fl">8</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">## Warning in matrix(ind$coord, nrow = 130, ncol = 8): data length [650] is not a</span></span>
 <span><span class="co">## sub-multiple or multiple of the number of columns [8]</span></span></code></pre>
-<div class="sourceCode" id="cb46"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb47"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">D</span><span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/stats/dist.html" class="external-link">dist</a></span><span class="op">(</span><span class="va">xy</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">x2</span><span class="op">&lt;-</span><span class="fu"><a href="../reference/defineTrajectories.html">defineTrajectories</a></span><span class="op">(</span><span class="va">D</span>,<span class="va">sites</span>,<span class="va">surveys</span><span class="op">)</span></span></code></pre></div>
 <p>Basic plot with tide labels and movement metrics loadings:</p>
-<div class="sourceCode" id="cb47"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb48"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rpkgs.datanovia.com/factoextra/reference/fviz_pca.html" class="external-link">fviz_pca_biplot</a></span><span class="op">(</span><span class="va">res.pca</span>,geom <span class="op">=</span> <span class="st">"text"</span><span class="op">)</span><span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggtheme.html" class="external-link">theme_minimal</a></span><span class="op">(</span>base_size <span class="op">=</span> <span class="fl">14</span><span class="op">)</span><span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/theme.html" class="external-link">theme</a></span><span class="op">(</span>axis.text.x<span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html" class="external-link">element_text</a></span><span class="op">(</span>size<span class="op">=</span><span class="fl">12</span><span class="op">)</span>,</span>
@@ -682,7 +685,7 @@ similar or opposite directions.</p>
 movement space. We calculate distances between these score vectors and
 use <code><a href="../reference/defineTrajectories.html">defineTrajectories()</a></code> to organise them into individual
 temporal trajectories.</p>
-<div class="sourceCode" id="cb48"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb49"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co">#Plotting movement metrics trajectories per individual</span></span>
 <span><span class="va">xypca</span><span class="op">&lt;-</span><span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="va">ind</span><span class="op">$</span><span class="va">coord</span><span class="op">[</span>,<span class="fl">1</span><span class="op">:</span><span class="fl">3</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">colnames</a></span><span class="op">(</span><span class="va">xypca</span><span class="op">)</span><span class="op">&lt;-</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Dim.1"</span>,<span class="st">"Dim.2"</span>,<span class="st">"Dim.3"</span><span class="op">)</span></span>
@@ -719,7 +722,7 @@ the ten studied tidal trajectories.</p>
 <p>We can visualise the temporal evolution of individuals in the first
 two principal components. Points represent successive observations,
 while lines connect observations belonging to the same individual.</p>
-<div class="sourceCode" id="cb49"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb50"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span>data<span class="op">=</span><span class="va">data</span>,<span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>x<span class="op">=</span><span class="va">Dim.1</span>,y<span class="op">=</span><span class="va">Dim.2</span><span class="op">)</span><span class="op">)</span><span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_point.html" class="external-link">geom_point</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>fill<span class="op">=</span><span class="va">Time</span>, color<span class="op">=</span><span class="va">Time</span>,alpha<span class="op">=</span><span class="fl">0.5</span><span class="op">)</span><span class="op">)</span><span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_path.html" class="external-link">geom_path</a></span><span class="op">(</span>data<span class="op">=</span><span class="va">data</span>,<span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>x<span class="op">=</span><span class="va">Dim.1</span>,y<span class="op">=</span><span class="va">Dim.2</span>,group<span class="op">=</span><span class="va">ID</span>,color<span class="op">=</span><span class="va">Time</span><span class="op">)</span>, alpha<span class="op">=</span><span class="fl">0.5</span>,</span>
@@ -740,7 +743,7 @@ identical.</p>
 <p>Finally, we inspect correlations between the original movement
 metrics. This provides an additional check on redundancy and
 complementarity among the variables used to describe movement.</p>
-<div class="sourceCode" id="cb50"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb51"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co">#Movement metrics correlation</span></span>
 <span><span class="va">cor.mat</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/cor.html" class="external-link">cor</a></span><span class="op">(</span><span class="va">Traj_met</span><span class="op">[</span>,<span class="op">-</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">2</span><span class="op">)</span><span class="op">]</span><span class="op">)</span>,<span class="fl">2</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">cor.mat</span><span class="op">[</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">6</span><span class="op">]</span><span class="op">)</span></span></code></pre></div>
@@ -751,7 +754,7 @@ complementarity among the variables used to describe movement.</p>
 <span><span class="co">## S_Rich  0.85  0.57  0.21   1.00  0.15  -0.30</span></span>
 <span><span class="co">## S_Div   0.20  0.27  0.24   0.15  1.00  -0.07</span></span>
 <span><span class="co">## S_Disp -0.28 -0.48 -0.48  -0.30 -0.07   1.00</span></span></code></pre>
-<div class="sourceCode" id="cb52"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb53"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/pkg/corrplot/man/corrplot.html" class="external-link">corrplot</a></span><span class="op">(</span><span class="va">cor.mat</span>, type<span class="op">=</span><span class="st">"upper"</span>, order<span class="op">=</span><span class="st">"hclust"</span>, </span>
 <span>         tl.col<span class="op">=</span><span class="st">"black"</span>, tl.srt<span class="op">=</span><span class="fl">45</span><span class="op">)</span></span></code></pre></div>
 <p><img src="Introduction2TAT_files/figure-html/unnamed-chunk-14-1.png" class="r-plt" alt="" width="700"></p>
@@ -776,7 +779,7 @@ trajectories evolve within this space.</p>
 <div class="section level3">
 <h3 id="loading-movement-metrics-data">4.2 Loading movement metrics data<a class="anchor" aria-label="anchor" href="#loading-movement-metrics-data"></a>
 </h3>
-<div class="sourceCode" id="cb53"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb54"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span>file<span class="op">=</span><span class="st">"Traj_GF_metrics_ALL_BC"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">Traj_GF_metrics_ALL_BC</span>, <span class="fl">8</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">##   ID Time        Sites       TP        NC       NCR   S_Rich    S_Div    S_Disp</span></span>
@@ -801,7 +804,7 @@ trajectories evolve within this space.</p>
 <div class="section level3">
 <h3 id="preparing-the-movement-metrics-data-set">4.3 preparing the movement metrics data set<a class="anchor" aria-label="anchor" href="#preparing-the-movement-metrics-data-set"></a>
 </h3>
-<div class="sourceCode" id="cb55"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb56"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">L_Traj_GF_metrics_ALL_BC</span><span class="op">&lt;-</span><span class="fu"><a href="https://rdrr.io/pkg/reshape2/man/melt.html" class="external-link">melt</a></span><span class="op">(</span><span class="va">Traj_GF_metrics_ALL_BC</span>,id.vars<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"ID"</span>,<span class="st">"Time"</span>,<span class="st">"Sites"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level3">
@@ -811,7 +814,7 @@ trajectories evolve within this space.</p>
 (<code>ID</code>), tidal cycle (<code>Time</code>) and wintering site
 (<code>Sites</code>) are not included as active quantitative variables;
 they are used afterwards to interpret and display the trajectories.</p>
-<div class="sourceCode" id="cb56"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb57"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">Traj_BG</span><span class="op">&lt;-</span><span class="va">Traj_GF_metrics_ALL_BC</span></span>
 <span></span>
 <span><span class="va">entities</span><span class="op">&lt;-</span><span class="va">Traj_BG</span><span class="op">[</span>,<span class="fl">1</span><span class="op">]</span></span>
@@ -828,7 +831,7 @@ they are used afterwards to interpret and display the trajectories.</p>
 <span>             repel <span class="op">=</span> <span class="cn">TRUE</span> <span class="co"># Avoid text overlapping</span></span>
 <span><span class="op">)</span></span></code></pre></div>
 <p><img src="Introduction2TAT_files/figure-html/unnamed-chunk-16-1.png" class="r-plt" alt="" width="700"></p>
-<div class="sourceCode" id="cb57"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb58"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">ind</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rpkgs.datanovia.com/factoextra/reference/get_pca.html" class="external-link">get_pca_ind</a></span><span class="op">(</span><span class="va">res.pca</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">xy</span><span class="op">&lt;-</span><span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="va">ind</span><span class="op">$</span><span class="va">coord</span>, nrow<span class="op">=</span><span class="fl">760</span>,ncol<span class="op">=</span><span class="fl">5</span><span class="op">)</span></span>
@@ -842,7 +845,7 @@ they are used afterwards to interpret and display the trajectories.</p>
 <span><span class="va">xypca</span><span class="op">$</span><span class="va">bay</span><span class="op">&lt;-</span><span class="va">bay</span></span>
 <span><span class="va">data</span><span class="op">&lt;-</span><span class="va">xypca</span></span></code></pre></div>
 <p>Plotting trajectories:</p>
-<div class="sourceCode" id="cb58"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb59"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span>data<span class="op">=</span><span class="va">data</span>,<span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>x<span class="op">=</span><span class="va">Dim.1</span>,y<span class="op">=</span><span class="va">Dim.2</span><span class="op">)</span><span class="op">)</span><span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_point.html" class="external-link">geom_point</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>fill<span class="op">=</span><span class="va">surveys</span>, color<span class="op">=</span><span class="va">surveys</span>,alpha<span class="op">=</span><span class="fl">0.5</span><span class="op">)</span><span class="op">)</span><span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_viridis.html" class="external-link">scale_colour_viridis_c</a></span><span class="op">(</span>option <span class="op">=</span> <span class="st">"plasma"</span><span class="op">)</span><span class="op">+</span></span>
@@ -887,7 +890,7 @@ consecutive tides.</li>
 <p>The first metric describes cumulative displacement from the starting
 point; the second describes the magnitude of change between successive
 observations.</p>
-<div class="sourceCode" id="cb59"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb60"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">x3</span><span class="op">&lt;-</span><span class="fu"><a href="../reference/defineTrajectories.html">defineTrajectories</a></span><span class="op">(</span><span class="va">D</span>, <span class="va">entities</span>, <span class="va">surveys</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">Net_Changes</span><span class="op">&lt;-</span><span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="fu"><a href="../reference/trajectoryMetrics.html">trajectoryLengths</a></span><span class="op">(</span><span class="va">x3</span>, relativeToInitial <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span></span>
@@ -912,7 +915,7 @@ observations.</p>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/guides.html" class="external-link">guides</a></span><span class="op">(</span>color<span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/guide_legend.html" class="external-link">guide_legend</a></span><span class="op">(</span>title <span class="op">=</span> <span class="st">"Individuals"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">## `geom_smooth()` using formula = 'y ~ x'</span></span></code></pre>
 <p><img src="Introduction2TAT_files/figure-html/unnamed-chunk-18-1.png" class="r-plt" alt="" width="700"></p>
-<div class="sourceCode" id="cb61"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb62"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">Segment_lengths</span><span class="op">&lt;-</span><span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="fu"><a href="../reference/trajectoryMetrics.html">trajectoryLengths</a></span><span class="op">(</span><span class="va">x3</span>, relativeToInitial <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">Segment_lengths</span><span class="op">$</span><span class="va">ID</span><span class="op">&lt;-</span><span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">rownames</a></span><span class="op">(</span><span class="va">Segment_lengths</span><span class="op">)</span></span>
 <span><span class="va">LSegment_lengths</span><span class="op">&lt;-</span><span class="fu"><a href="https://rdrr.io/pkg/reshape2/man/melt.html" class="external-link">melt</a></span><span class="op">(</span><span class="va">Segment_lengths</span><span class="op">[</span>,<span class="op">-</span><span class="fl">95</span><span class="op">]</span>, id.vars <span class="op">=</span> <span class="st">"ID"</span><span class="op">)</span></span>
@@ -943,7 +946,7 @@ observations.</p>
 path through movement-metric space. Plotting it alongside the segment
 lengths helps distinguish periods of large changes on how the space is
 used by birds.</p>
-<div class="sourceCode" id="cb63"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb64"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co">#Cumulative segment length values  </span></span>
 <span><span class="va">LSegment_lengths</span><span class="op">$</span><span class="va">valcum</span><span class="op">&lt;-</span><span class="fu"><a href="https://rdrr.io/r/stats/ave.html" class="external-link">ave</a></span><span class="op">(</span><span class="va">LSegment_lengths</span><span class="op">$</span><span class="va">Value</span>, <span class="va">LSegment_lengths</span><span class="op">$</span><span class="va">ID</span>, FUN <span class="op">=</span> <span class="va">cumsum</span><span class="op">)</span></span>
 <span></span>
@@ -977,14 +980,14 @@ used by birds.</p>
 helps identify whether individuals occupy distinct regions of
 movement-metric space, and whether their positions change over
 successive tidal cycles.</p>
-<div class="sourceCode" id="cb65"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb66"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rpkgs.datanovia.com/factoextra/reference/fviz_pca.html" class="external-link">fviz_pca_biplot</a></span><span class="op">(</span><span class="va">res.pca</span>,geom <span class="op">=</span> <span class="st">"point"</span>, col.ind <span class="op">=</span> <span class="st">"grey"</span><span class="op">)</span><span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggtheme.html" class="external-link">theme_minimal</a></span><span class="op">(</span>base_size <span class="op">=</span> <span class="fl">14</span><span class="op">)</span><span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/theme.html" class="external-link">theme</a></span><span class="op">(</span>axis.text.x<span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html" class="external-link">element_text</a></span><span class="op">(</span>size<span class="op">=</span><span class="fl">12</span><span class="op">)</span>,</span>
 <span>        axis.text.y<span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html" class="external-link">element_text</a></span><span class="op">(</span>size<span class="op">=</span><span class="fl">12</span><span class="op">)</span>, </span>
 <span>        legend.text <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html" class="external-link">element_text</a></span><span class="op">(</span>size<span class="op">=</span><span class="fl">12</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <p><img src="Introduction2TAT_files/figure-html/unnamed-chunk-21-1.png" class="r-plt" alt="" width="700"></p>
-<div class="sourceCode" id="cb66"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb67"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">Ldata2</span><span class="op">&lt;-</span><span class="fu"><a href="https://rdrr.io/pkg/reshape2/man/melt.html" class="external-link">melt</a></span><span class="op">(</span><span class="va">Traj_BG</span>, id.vars <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"ID"</span>, <span class="st">"Time"</span>,<span class="st">"Sites"</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
 <span></span>
@@ -1027,7 +1030,7 @@ routine behaviour, with no trend in any of the metrics.</p>
 <p>As in the shorebird application, we finish by examining correlations
 among movement metrics and the relationships between observations and
 variables in the PCA.</p>
-<div class="sourceCode" id="cb68"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb69"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">cor.mat</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/cor.html" class="external-link">cor</a></span><span class="op">(</span><span class="va">Traj_BG</span><span class="op">[</span>,<span class="op">-</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">3</span><span class="op">)</span><span class="op">]</span><span class="op">)</span>,<span class="fl">2</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">cor.mat</span><span class="op">[</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">6</span><span class="op">]</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">##           TP    NC   NCR S_Rich S_Div S_Disp</span></span>
@@ -1037,7 +1040,7 @@ variables in the PCA.</p>
 <span><span class="co">## S_Rich  0.72  0.81  0.20   1.00  0.14   0.01</span></span>
 <span><span class="co">## S_Div   0.07  0.18  0.12   0.14  1.00   0.15</span></span>
 <span><span class="co">## S_Disp  0.02 -0.01 -0.14   0.01  0.15   1.00</span></span></code></pre>
-<div class="sourceCode" id="cb70"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb71"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/pkg/corrplot/man/corrplot.html" class="external-link">corrplot</a></span><span class="op">(</span><span class="va">cor.mat</span>, type<span class="op">=</span><span class="st">"upper"</span>, order<span class="op">=</span><span class="st">"hclust"</span>, </span>
 <span>         tl.col<span class="op">=</span><span class="st">"black"</span>, tl.srt<span class="op">=</span><span class="fl">45</span><span class="op">)</span></span></code></pre></div>
 <p><img src="Introduction2TAT_files/figure-html/unnamed-chunk-22-1.png" class="r-plt" alt="" width="700"></p>

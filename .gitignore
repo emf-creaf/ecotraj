@@ -9,3 +9,4 @@ src/*.dll
 pkgdown/favicon/*
 CRAN-SUBMISSION
 .positai
+CLAUDE.md

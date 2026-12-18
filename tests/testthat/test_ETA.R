@@ -85,3 +85,23 @@ test_that("Trajectory analysis gives the same result after shuffling surveys",{
   expect_equal(dynamicVariation(x, distance.type = "SPD"), dynamicVariation(x2, distance.type = "SPD"))
   expect_equal(dynamicVariation(x, distance.type = "TSPD"), dynamicVariation(x2, distance.type = "TSPD"))
 })
+
+test_that("trajectoryCorrelation works", {
+  mt <- trajectoryCorrelation(x, x, permutations = 99)
+  expect_s3_class(mt, "mantel")
+  expect_equal(mt$statistic, 1)
+  expect_equal(trajectoryCorrelation(x, x2, permutations = 99)$statistic, 1)
+  expect_error(trajectoryCorrelation(x, subsetTrajectories(x, site_selection = c("1","2"))))
+  expect_error(trajectoryCorrelation(x, d))
+})
+
+test_that("trajectoryWindowCorrelation works", {
+  wc <- trajectoryWindowCorrelation(x, x, bandwidth = 1, permutations = 99)
+  expect_s3_class(wc, "data.frame")
+  expect_equal(nrow(wc), length(unique(surveys)))
+  expect_equal(wc$statistic, rep(1, nrow(wc)))
+  wc2 <- trajectoryWindowCorrelation(x, x2, bandwidth = 1, permutations = 99)
+  expect_equal(wc[, c("midpoint","t_start","t_end","n","statistic")], wc2[, c("midpoint","t_start","t_end","n","statistic")])
+  expect_s3_class(trajectoryWindowCorrelation(x, x, bandwidth = 1, type = "times", permutations = 99), "data.frame")
+  expect_error(trajectoryWindowCorrelation(x, x, bandwidth = 0))
+})

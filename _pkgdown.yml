@@ -96,6 +96,7 @@ reference:
   - starts_with("trajectoryShifts")
   - starts_with("trajectoryComparison")
   - starts_with("trajectoryRMA")
+  - starts_with("trajectoryCorrelation")
   - starts_with("trajectoryDistance")
   - starts_with("segment")
   - starts_with("dynamicVariation")

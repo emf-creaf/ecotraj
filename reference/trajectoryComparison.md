@@ -83,9 +83,9 @@ trajectoryShifts(x, add = TRUE)
 ## Value
 
 Function `trajectoryDistances` returns an object of class
-[`dist`](https://rdrr.io/r/stats/dist.html) containing the distances
-between trajectories (if `symmetrization = NULL` then the object
-returned is of class `matrix`).
+[`dist`](https://rpkgs.datanovia.com/factoextra/reference/dist.html)
+containing the distances between trajectories (if
+`symmetrization = NULL` then the object returned is of class `matrix`).
 
 Function `segmentDistances` list with the following elements:
 

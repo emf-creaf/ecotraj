@@ -160,7 +160,8 @@ ETA use all ecological states whereas others use only "internal" ones
 (see details). Function `extractCycles` returns an object of class
 `cycles` containing:
 
-- `d`: an object of class [`dist`](https://rdrr.io/r/stats/dist.html),
+- `d`: an object of class
+  [`dist`](https://rpkgs.datanovia.com/factoextra/reference/dist.html),
   the new distance matrix describing the cycles. To take in account
   ecological states that are both the end of a cycle and the start of
   another,`d` contains duplications. As compared to the input matrix,
@@ -200,7 +201,8 @@ used as inputs for other ETA functions in order to obtain desired
 metrics. Function `extractFixedDateTrajectories` returns an object of
 class `fd.trajectories` containing:
 
-- `d`: an object of class [`dist`](https://rdrr.io/r/stats/dist.html),
+- `d`: an object of class
+  [`dist`](https://rpkgs.datanovia.com/factoextra/reference/dist.html),
   the new distance matrix describing the fixed-date trajectories. As
   compared to the input matrix, `d` may present deletions of ecological
   states that do not belong to any fixed-date trajectories (e.g. due to

@@ -56,6 +56,10 @@ remotes::install_github("emf-creaf/ecotraj")
   how to conduct them using package functions can be found
   [here](https://emf-creaf.github.io/ecotraj/articles/).
 
+- A complete reference of the theory, metrics and applications of ETA
+  can be found in [ecotraj reference
+  book](https://emf-creaf.github.io/ecotrajbook/index.html).
+
 - Presentation slides of a course on ecological trajectory analysis can
   be found [here](https://emf.creaf.cat/training/ecotraj_course/).
 

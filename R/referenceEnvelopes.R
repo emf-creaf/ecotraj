@@ -20,7 +20,7 @@
 #' Ecological quality assessment
 #' 
 #' Functions to assess the variability of ecological reference envelopes and to assess the ecological quality of
-#' target stations/observations with respect to reference envelopes (Sturbois et al., under review).
+#' target stations/observations with respect to reference envelopes (Sturbois et al., 2023).
 #'
 #' @encoding UTF-8
 #' @name referenceEnvelopes
@@ -55,7 +55,7 @@
 #' @references 
 #' Sturbois, A., De \enc{Cáceres}{Caceres}, M., Bifolchi, A., Bioret, F., \enc{Boyé}{Boye}, A., Gauthier, O., Grall, J., \enc{Grémare}{Gremare}, A., Labrune, C., 
 #' Robert, A., Schaal, G., Desroy, N. (2023). Ecological Quality Assessment: a general multivariate framework to report 
-#' the quality of ecosystems and their dynamics with respect to reference conditions. Ecosphere.
+#' the quality of ecosystems and their dynamics with respect to reference conditions. Ecosphere 14: e4726. https://doi.org/10.1002/ecs2.4726
 #' 
 #' @seealso \code{\link{trajectoryMetrics}}, \code{\link{glomel}}
 #' 

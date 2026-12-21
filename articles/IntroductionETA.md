@@ -442,12 +442,314 @@ legend("topright", col=c("red", "blue"),
 
 ![](IntroductionETA_files/figure-html/unnamed-chunk-14-1.png)
 
-## 3. Trajectory metrics
+## 3. Trajectory interpretation
+
+### 3.1 Reference points
+
+Interpreting trajectories is often easier when the position of
+trajectory states can be related to ecological states of known meaning.
+For example, in restoration ecology one may want to know whether
+restored communities move towards the composition of a reference
+(undisturbed) community or remain closer to a degraded state. Similarly,
+one may want to relate the dynamics of a community to a set of community
+types (e.g. vegetation types), each represented by a typical
+(e.g. centroid) composition. In ETA, such ecological states can be
+included as **reference points**: ecological states that are not part of
+any trajectory, but that are located in the same space $`\Omega`$ as
+trajectory states.
+
+To illustrate the use of reference points, we will assume that two
+reference ecological states, named “Ref A” and “Ref B”, are relevant to
+interpret the dynamics of our three ecological entities. We add their
+coordinates to the matrix of ecological states:
+
+``` r
+
+xy_ref <- rbind(xy, c(0.0, 4.0), c(2.0, 0.5))
+```
+
+### 3.2 Defining trajectories with reference points
+
+Reference points are specified using argument `reference` of
+[`defineTrajectories()`](https://emf-creaf.github.io/ecotraj/reference/defineTrajectories.md),
+a vector with one value per ecological state where `NA` values indicate
+trajectory states and any other value indicates a reference point (the
+value is used as its label). Values of `sites`, `surveys` and `times`
+corresponding to reference points are ignored, so they can be set to
+`NA`:
+
+``` r
+
+reference <- c(rep(NA, 12), "Ref A", "Ref B")
+x_ref <- defineTrajectories(dist(xy_ref), 
+                            sites = c(entities, NA, NA), 
+                            surveys = c(surveys, NA, NA),
+                            reference = reference)
+x_ref$metadata
+```
+
+    ##    sites surveys times reference
+    ## 1      1       1     1      <NA>
+    ## 2      1       2     2      <NA>
+    ## 3      1       3     3      <NA>
+    ## 4      1       4     4      <NA>
+    ## 5      2       1     1      <NA>
+    ## 6      2       2     2      <NA>
+    ## 7      2       3     3      <NA>
+    ## 8      2       4     4      <NA>
+    ## 9      3       1     1      <NA>
+    ## 10     3       2     2      <NA>
+    ## 11     3       3     3      <NA>
+    ## 12     3       4     4      <NA>
+    ## 13  <NA>      NA    NA     Ref A
+    ## 14  <NA>      NA    NA     Ref B
+
+The resulting object includes the distances between reference points and
+trajectory states in element `d`, and an additional column `reference`
+in `metadata`.
+
+### 3.3 Displaying reference points
+
+Function
+[`trajectoryPCoA()`](https://emf-creaf.github.io/ecotraj/reference/trajectoryPlot.md)
+displays reference points, if present, as points labelled with their
+name. Reference points are included in the PCoA, but they are not linked
+with arrows:
+
+``` r
+
+trajectoryPCoA(x_ref, traj.colors = c("black","red", "blue"), lwd = 2,
+               survey.labels = TRUE)
+legend("topright", col=c("black","red", "blue"), 
+       legend=c("Entity 1", "Entity 2", "Entity 3"), bty="n", lty=1, lwd = 2)
+```
+
+![](IntroductionETA_files/figure-html/pcoa_ref-1.png)
+
+Analogously, reference points can be displayed using
+[`trajectoryPlot()`](https://emf-creaf.github.io/ecotraj/reference/trajectoryPlot.md),
+by including their coordinates in the input matrix and identifying them
+using argument `reference`:
+
+``` r
+
+trajectoryPlot(xy_ref, c(entities, NA, NA), c(surveys, NA, NA), 
+               traj.colors = c("black","red", "blue"), lwd = 2,
+               reference = reference, ref.col = "darkgreen", ref.pch = 15)
+```
+
+![](IntroductionETA_files/figure-html/xy_ref-1.png)
+
+Note that arguments `ref.pch`, `ref.col` and `ref.cex` can be used to
+modify the appearance of reference points. The plot clearly shows that
+entity ‘1’ moves towards reference “Ref A”, whereas entity ‘3’ moves
+towards reference “Ref B”. Entity ‘2’ initially moves in the same
+direction as entity ‘1’, but then bends and ends at an intermediate
+position between the two reference points (although still closer to “Ref
+B”).
+
+### 3.4 Comparing trajectory states to reference points
+
+Function
+[`trajectoryReferenceComparison()`](https://emf-creaf.github.io/ecotraj/reference/trajectoryReferenceComparison.md)
+allows quantifying the relationship between trajectory states and
+reference points. It returns a list with two data frames. The first one,
+`distances`, contains the distance between each trajectory state and
+each reference point:
+
+``` r
+
+ref_comp <- trajectoryReferenceComparison(x_ref)
+ref_comp$distances
+```
+
+    ##    sites surveys times    Ref A     Ref B
+    ## 1      1       1     1 4.000000 2.0615528
+    ## 2      1       2     2 3.000000 2.0615528
+    ## 3      1       3     3 2.000000 2.5000000
+    ## 4      1       4     4 1.000000 3.2015621
+    ## 5      2       1     1 4.007805 1.8200275
+    ## 6      2       2     2 3.010399 1.8200275
+    ## 7      2       3     3 2.549510 1.8027756
+    ## 8      2       4     4 2.236068 1.8027756
+    ## 9      3       1     1 4.031129 1.5811388
+    ## 10     3       2     2 3.041381 1.5811388
+    ## 11     3       3     3 2.926175 1.2500000
+    ## 12     3       4     4 3.354102 0.7071068
+
+The second data frame, `memberships`, contains the **fuzzy membership**
+of each trajectory state to each reference point, calculated using the
+membership equation of fuzzy C-means clustering. The membership of
+trajectory state $`i`$ to reference point $`j`$ is:
+``` math
+u_{ij} = \frac{1}{\sum_{k}{(d^2_{ij}/d^2_{ik})^{1/(m-1)}}}
+```
+where $`d^2_{ij}`$ is the squared distance between state $`i`$ and
+reference point $`j`$, the sum is over all reference points and
+$`m > 1`$ is a fuzziness exponent (by default, `m = 2`). Memberships
+range between 0 and 1 and add up to one for each trajectory state:
+
+``` r
+
+ref_comp$memberships
+```
+
+    ##    sites surveys times      Ref A      Ref B
+    ## 1      1       1     1 0.20987654 0.79012346
+    ## 2      1       2     2 0.32075472 0.67924528
+    ## 3      1       3     3 0.60975610 0.39024390
+    ## 4      1       4     4 0.91111111 0.08888889
+    ## 5      2       1     1 0.17096774 0.82903226
+    ## 6      2       2     2 0.26767677 0.73232323
+    ## 7      2       3     3 0.33333333 0.66666667
+    ## 8      2       4     4 0.39393939 0.60606061
+    ## 9      3       1     1 0.13333333 0.86666667
+    ## 10     3       2     2 0.21276596 0.78723404
+    ## 11     3       3     3 0.15432099 0.84567901
+    ## 12     3       4     4 0.04255319 0.95744681
+
+Fuzzy memberships provide a simple way to summarize trajectories in
+terms of reference points. All entities start closer to “Ref B” than to
+“Ref A”. We can display the temporal changes in the membership of each
+entity to “Ref A”:
+
+``` r
+
+memb <- ref_comp$memberships
+plot(memb$surveys, memb[["Ref A"]], type = "n", ylim = c(0,1),
+     xlab = "Survey", ylab = "Membership to 'Ref A'")
+for(s in c("1", "2", "3")) {
+  sel <- memb$sites == s
+  lines(memb$surveys[sel], memb[["Ref A"]][sel], type = "b", 
+        col = c("1" = "black", "2" = "red", "3" = "blue")[s], lwd = 2)
+}
+legend("topleft", col=c("black","red", "blue"), 
+       legend=c("Entity 1", "Entity 2", "Entity 3"), bty="n", lty=1, lwd = 2)
+```
+
+![](IntroductionETA_files/figure-html/memb_ref-1.png)
+
+Larger values of `m` produce fuzzier memberships (i.e. memberships
+closer to $`1/k`$, where $`k`$ is the number of reference points),
+whereas values of `m` close to one produce memberships close to either
+zero or one:
+
+``` r
+
+trajectoryReferenceComparison(x_ref, m = 1.2)$memberships
+```
+
+    ##    sites surveys times        Ref A        Ref B
+    ## 1      1       1     1 1.320599e-03 9.986794e-01
+    ## 2      1       2     2 2.294309e-02 9.770569e-01
+    ## 3      1       3     3 9.030371e-01 9.696287e-02
+    ## 4      1       4     4 9.999912e-01 8.838465e-06
+    ## 5      2       1     1 3.728651e-04 9.996271e-01
+    ## 6      2       2     2 6.482090e-03 9.935179e-01
+    ## 7      2       3     3 3.030303e-02 9.696970e-01
+    ## 8      2       4     4 1.039660e-01 8.960340e-01
+    ## 9      3       1     1 8.617788e-05 9.999138e-01
+    ## 10     3       2     2 1.440010e-03 9.985600e-01
+    ## 11     3       3     3 2.023063e-04 9.997977e-01
+    ## 12     3       4     4 1.734153e-07 9.999998e-01
+
+### 3.5 Reference points in other functions
+
+Reference points are only used for display and comparison. Hence,
+trajectory metrics and trajectory comparison functions (see following
+sections) remove reference points from their input, so that they produce
+the same results as without reference points:
+
+``` r
+
+trajectoryLengths(x_ref)
+```
+
+    ##   S1       S2        S3     Path
+    ## 1  1 1.000000 1.0000000 3.000000
+    ## 2  1 0.559017 0.7071068 2.266124
+    ## 3  1 0.559017 0.5590170 2.118034
+
+Reference points are also removed when subsetting trajectories, unless
+`drop_reference = FALSE` is specified:
+
+``` r
+
+x_ref_23 <- subsetTrajectories(x_ref, site_selection = c("2", "3"), 
+                               drop_reference = FALSE)
+x_ref_23$metadata
+```
+
+    ##    sites surveys times reference
+    ## 1      2       1     1      <NA>
+    ## 2      2       2     2      <NA>
+    ## 3      2       3     3      <NA>
+    ## 4      2       4     4      <NA>
+    ## 5      3       1     1      <NA>
+    ## 6      3       2     2      <NA>
+    ## 7      3       3     3      <NA>
+    ## 8      3       4     4      <NA>
+    ## 9   <NA>      NA    NA     Ref A
+    ## 10  <NA>      NA    NA     Ref B
+
+Similarly, functions
+[`smoothTrajectories()`](https://emf-creaf.github.io/ecotraj/reference/transformTrajectories.md),
+[`averageTrajectories()`](https://emf-creaf.github.io/ecotraj/reference/transformTrajectories.md)
+and
+[`interpolateTrajectories()`](https://emf-creaf.github.io/ecotraj/reference/transformTrajectories.md)
+remove reference points by default, but they keep them if
+`drop_reference = FALSE`. In this case reference points do not affect
+the transformation of trajectory states, but distances between reference
+points and the transformed trajectory states are recalculated. For
+example, we can build an average trajectory of the three entities and
+compare it to the reference points:
+
+``` r
+
+x_ref_avg <- averageTrajectories(x_ref, keep_members = TRUE, 
+                                 drop_reference = FALSE)
+trajectoryPCoA(x_ref_avg, traj.colors = c("grey70","grey70", "grey70", "black"), 
+               lwd = 2)
+```
+
+![](IntroductionETA_files/figure-html/pcoa_ref_avg-1.png)
+
+``` r
+
+trajectoryReferenceComparison(x_ref_avg)$memberships
+```
+
+    ##      sites surveys times      Ref A      Ref B
+    ## 1        1       1     1 0.20987654 0.79012346
+    ## 2        1       2     2 0.32075472 0.67924528
+    ## 3        1       3     3 0.60975610 0.39024390
+    ## 4        1       4     4 0.91111111 0.08888889
+    ## 5        2       1     1 0.17096774 0.82903226
+    ## 6        2       2     2 0.26767677 0.73232323
+    ## 7        2       3     3 0.33333333 0.66666667
+    ## 8        2       4     4 0.39393939 0.60606061
+    ## 9        3       1     1 0.13333333 0.86666667
+    ## 10       3       2     2 0.21276596 0.78723404
+    ## 11       3       3     3 0.15432099 0.84567901
+    ## 12       3       4     4 0.04255319 0.95744681
+    ## 13 average       1     1 0.17096774 0.82903226
+    ## 14 average       2     2 0.26767677 0.73232323
+    ## 15 average       3     3 0.35985401 0.64014599
+    ## 16 average       4     4 0.43478261 0.56521739
+
+The average trajectory moves away from “Ref B” (membership to “Ref A”
+increases with time), but it does not reach “Ref A” as closely as entity
+‘1’ does. Reference points can also be kept when extracting cycles or
+fixed-date trajectories from cyclical trajectories (see the vignette on
+Cyclical Ecological Trajectory Analysis and the help of function
+[`extractCycles()`](https://emf-creaf.github.io/ecotraj/reference/trajectoryCyclical.md)).
+
+## 4. Trajectory metrics
 
 One may be interested in studying the geometric properties of particular
 trajectories. This is illustrated in this section
 
-### 3.1 Changes in ecological state
+### 4.1 Changes in ecological state
 
 Several metrics are related to the magnitude of temporal changes in
 state. For example, one can obtain the length of trajectory segments and
@@ -529,7 +831,7 @@ unbiased estimation of internal variance. Note that in this example the
 third (more curved) trajectory has lower internal variation, compared to
 the first and second (straighter) ones.
 
-### 3.2 Changes in direction
+### 4.2 Changes in direction
 
 In ETA, angles are measured using triplets of time-ordered ecological
 states (a pair of consecutive segments is an example of such triplets).
@@ -610,7 +912,7 @@ descriptive statistic, i.e. it does not perform any statistical test on
 directionality. A permutational test can be performed, but this feature
 is experimental and needs to be tested before recommendation.
 
-### 3.2 Assessing multiple metrics at once
+### 4.3 Assessing multiple metrics at once
 
 It is possible to assess multiple trajectory metrics in one function
 call to
@@ -653,9 +955,9 @@ Another function, called
 calculates trajectory metrics on moving windows over trajectories, but
 will not be illustrated here.
 
-## 4. Comparing trajectories
+## 5. Comparing trajectories
 
-### 4.1 Relative positions within trajectories
+### 5.1 Relative positions within trajectories
 
 Ecological states occupy a position within their trajectory that depends
 on the total path length of the trajectory (see Fig. 2 of De Cáceres et
@@ -745,7 +1047,7 @@ trajectoryProjection(d, 9:12, 1:4)
     ## 11                  0.4166667
     ## 12                  0.3333333
 
-### 4.2 Trajectory shifts
+### 5.2 Trajectory shifts
 
 Sometimes different entities follow the same or similar trajectory but
 with different speeds, or with an observations starting at a different
@@ -783,7 +1085,7 @@ legend("topright", col=c("black","red", "blue"),
        legend=c("Trajectory 1", "Trajectory 2", "Trajectory 3"), bty="n", lty=1, lwd = 2)
 ```
 
-![](IntroductionETA_files/figure-html/unnamed-chunk-30-1.png)
+![](IntroductionETA_files/figure-html/unnamed-chunk-37-1.png)
 
 We now build the usual `trajectories` object:
 
@@ -849,7 +1151,7 @@ trajectoryShifts(subsetTrajectories(x3, c("1","3")))
 Here we see that shifts increase progressively, indicating the faster
 speed of trajectory “3”.
 
-### 4.3 Trajectory convergence/divergence
+### 5.3 Trajectory convergence/divergence
 
 When trajectories are synchronous, one can study their symmetric
 convergence or divergence (see Fig. 3a of De Cáceres et al. 2019).
@@ -914,12 +1216,12 @@ function
 trajectoryConvergencePlot(x, type = "both", radius = 2)
 ```
 
-![](IntroductionETA_files/figure-html/unnamed-chunk-37-1.png)
+![](IntroductionETA_files/figure-html/unnamed-chunk-44-1.png)
 
 Where blue colors indicate divergence, symmetric tests are shown using
 solid lines and asymmetric tests are shown in dashed arrows. In this
 synthetic example the three trajectories are diverging, but a more
-interesting case is shown in section 5.
+interesting case is shown in section 6.
 
 Finally, if the trajectories have been surveyed synchronously, one can
 also perform a **global** test of convergence/divergence between all
@@ -943,7 +1245,7 @@ increasing or decreasing with time. In all these tests trajectories are
 diverging (as indicated by the positive tau values) but the tests are
 not statistically significance due to the small number of surveys.
 
-### 4.4 Relative Trajectory Movement Assessment (RTMA)
+### 5.4 Relative Trajectory Movement Assessment (RTMA)
 
 The general idea of convergence and divergence between trajectories can
 be expanded to more diverse movements between trajectory pairs
@@ -1018,11 +1320,11 @@ for an heatmap-like representation:
 trajectoryRMAPlot(RTMA)
 ```
 
-![](IntroductionETA_files/figure-html/unnamed-chunk-42-1.png) In the
+![](IntroductionETA_files/figure-html/unnamed-chunk-49-1.png) In the
 real data example further below, we give more details about the
 interpretation of RTMA labels.
 
-### 4.5 Distances between segments and between trajectories
+### 5.5 Distances between segments and between trajectories
 
 The ETA framework allows quantifying the resemblance in the dynamics of
 target entities by assessing the dissimilarity of their corresponding
@@ -1036,7 +1338,7 @@ the $`\Omega`$ space). This is done using function
 which returns a new dissimilarity matrix and is illustrated in article
 “Transforming trajectories”.
 
-#### 4.5.1 Distances between segments
+#### 5.5.1 Distances between segments
 
 For some trajectory dissimilarity coefficients, one intermediate step is
 the calculation of distances between directed segments (see Fig. 4 of De
@@ -1101,9 +1403,9 @@ text(xret, labels=rep(paste0("s",1:3),3), pos=1)
 legend("topleft", pt.bg=c("black","red","blue"), pch=21, bty="n", legend=c("Trajectory 1", "Trajectory 2", "Trajectory 3"))
 ```
 
-![](IntroductionETA_files/figure-html/unnamed-chunk-44-1.png)
+![](IntroductionETA_files/figure-html/unnamed-chunk-51-1.png)
 
-#### 4.5.2 Distances between trajectories
+#### 5.5.2 Distances between trajectories
 
 Distances between segments are internally calculated when comparing
 whole trajectories using function
@@ -1196,9 +1498,9 @@ plot(xret, xlab="axis 1", ylab = "axis 2", asp=1, pch=21,
 legend("topleft", pt.bg=c("black","red","blue"), pch=21, bty="n", legend=c("Trajectory 1", "Trajectory 2", "Trajectory 3"))
 ```
 
-![](IntroductionETA_files/figure-html/unnamed-chunk-47-1.png)
+![](IntroductionETA_files/figure-html/unnamed-chunk-54-1.png)
 
-### 4.6 Dynamic variation
+### 5.6 Dynamic variation
 
 One may be interested in knowing how much diverse are a set of
 trajectories, and which entities follow dynamics more distinct from
@@ -1250,7 +1552,7 @@ dynamicVariation(x, distance.type = "TSPD")
     ##           1           2           3 
     ## 0.527975317 0.006430374 0.465594309
 
-## 5. Real example: structural dynamics in permanent plots
+## 6. Real example: structural dynamics in permanent plots
 
 In this example we analyze the dynamics of 8 permanent forest plots
 located on slopes of a valley in the New Zealand Alps. The study area is
@@ -1293,7 +1595,7 @@ avoca_D_man <- vegclust::vegdiststruct(avoca_strat,
 Distances in `avoca_D_man` are calculated using the Manhattan metric,
 after applying a logarithm transformation to abundance data.
 
-### 5.1 Defining trajectories
+### 6.1 Defining trajectories
 
 We start by defining our trajectories, which implies combining the
 information about distances, entities (sites) and observation times. The
@@ -1336,7 +1638,7 @@ is.metric(avoca_x)
 
     ## [1] TRUE
 
-### 5.2 Displaying trajectories in PCoA
+### 6.2 Displaying trajectories in PCoA
 
 The distance matrix `avoca_D_man` conforms our definition of $`\Omega`$.
 We use
@@ -1435,7 +1737,7 @@ This second trajectory is less straight and seems to include a turn by
 the end of the sampling period, corresponding to the recruitment of new
 saplings.
 
-### 5.3 Trajectory lengths, angles and overall directionality
+### 6.3 Trajectory lengths, angles and overall directionality
 
 While trajectory lengths and angles can be inspected visually in
 ordination diagrams, it is better to calculate them using the full
@@ -1525,9 +1827,9 @@ plot(avoca_rho, avoca_dir, xlab = "rho(T)", ylab = "dir(T)", type="n")
 text(avoca_rho, avoca_dir, as.character(1:8))
 ```
 
-![](IntroductionETA_files/figure-html/unnamed-chunk-54-1.png)
+![](IntroductionETA_files/figure-html/unnamed-chunk-61-1.png)
 
-### 5.4 Convergence between trajectories
+### 6.4 Convergence between trajectories
 
 We may ask if structure in forest plots is becoming more similar with
 time. This question can be addressed using an overall test of
@@ -1649,7 +1951,7 @@ trajectoryConvergencePlot(avoca_x, type = "pairwise.symmetric",
                           traj.names.colors = "white")
 ```
 
-![](IntroductionETA_files/figure-html/unnamed-chunk-57-1.png) where we
+![](IntroductionETA_files/figure-html/unnamed-chunk-64-1.png) where we
 can easily see that all significant pairwise comparisons indicate
 convergence, except for the divergence between plots ‘4’ and ‘5’.
 
@@ -1667,9 +1969,9 @@ trajectoryConvergencePlot(avoca_x, type = "pairwise.asymmetric",
                           traj.names.colors = "white")
 ```
 
-![](IntroductionETA_files/figure-html/unnamed-chunk-58-1.png)
+![](IntroductionETA_files/figure-html/unnamed-chunk-65-1.png)
 
-### 5.5 Relative Trajectory Movement Assessment (RTMA)
+### 6.5 Relative Trajectory Movement Assessment (RTMA)
 
 RTMA can be applied to reveal more nuanced kind of relative trajectory
 movement beyond convergence or divergence:
@@ -1730,7 +2032,7 @@ trajectoryConvergencePlot(avoca_RTMA,
                           traj.names.colors = "white")
 ```
 
-![](IntroductionETA_files/figure-html/unnamed-chunk-60-1.png) In this
+![](IntroductionETA_files/figure-html/unnamed-chunk-67-1.png) In this
 plot, convergence and divergence tests are interpreted as above but the
 plot displays in addition the results from the dynamic correspondence
 test as two parallel lines. In case of antiparallelism (two trajectories
@@ -1744,7 +2046,7 @@ The alternative way of visualizing RTMA results is with function
 trajectoryRMAPlot(avoca_RTMA)
 ```
 
-![](IntroductionETA_files/figure-html/unnamed-chunk-61-1.png) For
+![](IntroductionETA_files/figure-html/unnamed-chunk-68-1.png) For
 instance, coming back to trajectories from plots ‘4’ and ‘5’, notice
 that RTMA finds a “pursuit” relationship. This corresponds to the
 combination of: 1. A non-significant symmetric convergence test (see
@@ -1780,7 +2082,7 @@ all these labels can be complicated and we therefore recommend reading
 the associated publication (Djeghri et al. 2026) in detail before
 applying this method to your own analyses.
 
-### 5.6 Distances between trajectories
+### 6.6 Distances between trajectories
 
 We can calculate the resemblance between forest plot trajectories using
 [`trajectoryDistances()`](https://emf-creaf.github.io/ecotraj/reference/trajectoryComparison.md):
@@ -1834,7 +2136,7 @@ text(x,y, labels=1:8, pos=1)
 
 ![](IntroductionETA_files/figure-html/avoca_DT_PCoA-1.png)
 
-### 5.7 Dynamic variation
+### 6.7 Dynamic variation
 
 To determine which forest plots have more unique structural dynamics, we
 can use function
@@ -1883,7 +2185,7 @@ of regeneration. This structural dynamics would be rather different from
 that of other plots that have more adults in the beginning and less
 amount of regeneration.
 
-## 6. References
+## 7. References
 
 Besse P, Guillouet B, Loubes J-M, François R (2016). Review and
 perspective for distance based trajectory clustering. IEEE Transactions

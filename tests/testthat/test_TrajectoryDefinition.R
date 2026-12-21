@@ -122,3 +122,30 @@ test_that("Analysis functions ignore reference points",{
   expect_equal(averageTrajectories(xs_ref), averageTrajectories(xs))
   expect_equal(interpolateTrajectories(x_ref, c(1.5, 2.5)), interpolateTrajectories(x, c(1.5, 2.5)))
 })
+
+test_that("Trajectory states can be compared to reference points",{
+  xy_ref <- rbind(xy, c(0.25, 2.5), c(1, 0), xy[2,])
+  reference <- c(rep(NA, 6), "Ref 1", "Ref 2", "Ref 3")
+  x_ref <- defineTrajectories(dist(xy_ref), c(sites, NA, NA, NA), c(surveys, NA, NA, NA), 
+                              reference = reference)
+  res <- trajectoryReferenceComparison(x_ref)
+  expect_named(res, c("distances", "memberships"))
+  expect_named(res$distances, c("sites", "surveys", "times", "Ref 1", "Ref 2", "Ref 3"))
+  expect_equal(nrow(res$distances), 6)
+  dref <- as.matrix(dist(xy_ref))[1:6, 7:9]
+  expect_equal(unname(as.matrix(res$distances[, 4:6])), unname(dref))
+  u <- as.matrix(res$memberships[, 4:6])
+  expect_equal(unname(rowSums(u)), rep(1, 6))
+  # State 2 coincides with Ref 3
+  expect_equal(unname(u[2, ]), c(0, 0, 1))
+  # Fuzzy C-means equation (m = 2) for state 1
+  w <- 1/dref[1, ]^2
+  expect_equal(unname(u[1, ]), unname(w/sum(w)))
+  # Larger m gives fuzzier memberships
+  u3 <- as.matrix(trajectoryReferenceComparison(x_ref, m = 3)$memberships[, 4:6])
+  expect_true(max(u3[1, ]) < max(u[1, ]))
+  # Errors
+  expect_error(trajectoryReferenceComparison(d))
+  expect_error(trajectoryReferenceComparison(defineTrajectories(d, sites)))
+  expect_error(trajectoryReferenceComparison(x_ref, m = 1))
+})

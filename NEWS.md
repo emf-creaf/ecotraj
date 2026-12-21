@@ -1,6 +1,7 @@
 # ecotraj 1.3.0
 * Functions trajectoryPlot() and trajectoryPCoA() can display labelled reference points (argument 'reference' in trajectoryPlot() and metadata column 'reference' in trajectoryPCoA()). Function defineTrajectories() gains argument 'reference' to add reference points to metadata (with missing sites, surveys and times).
 * Function subsetTrajectories() drops reference points by default (new argument 'drop_reference'). Trajectory analysis and transformation functions remove reference points from their input.
+* New function trajectoryReferenceComparison() to calculate distances and fuzzy memberships (fuzzy C-means) of trajectory states to reference points.
 
 # ecotraj 1.2.3
 * New function trajectoryCorrelation() to perform a Mantel test between the state distances of two trajectory objects (uses vegan::mantel()). New function trajectoryWindowCorrelation() to calculate it on moving windows.

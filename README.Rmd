@@ -75,6 +75,7 @@ The following lists the main package functions, grouped by analysis framework:
 | `trajectoryCorrelation()` | Mantel correlation between the state distance matrices of two trajectory objects. |
 | `trajectoryWindowCorrelation()` | Mantel correlation between the state distance matrices of two trajectory objects, calculated on moving windows. |
 | `trajectoryRMA()` | Tests and qualifies the relative movements of ecological trajectories. |
+| `trajectoryReferenceComparison()` | Calculates distances and fuzzy memberships of trajectory states to reference points. |
 | `trajectoryInternalVariation()` |    Assesses the internal variability within each trajectory.    |
 | `trajectoryDistances()` |  Estimates distances between pairs of ecosystem trajectories.  |
 | `trajectoryShifts()` | Calculates trajectory shifts (i.e. advances and delays) between trajectories assumed to follow a similar path but with different speeds or time lags. |

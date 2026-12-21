@@ -115,7 +115,7 @@ trajectoryConvergencePlot(avoca_RTMA,
                           
 }
 \references{
-Djeghri et al. (under review) Uncovering the relative movements of ecological trajectories.
+Djeghri N, Gauthier O, Sturbois A, Meiners SJ, Allen R, De Cáceres M (2026) Uncovering the relative movements of ecological trajectories. Peer Community Journal 6: e54 (https://doi.org/10.24072/pcjournal.736).
 }
 \seealso{
 \code{\link{trajectoryConvergence}},\code{\link{trajectoryRMA}}, \code{\link{cycleShiftArrows}}

@@ -35,7 +35,7 @@ that the trajectory of the corresponding row is approaching the trajectory of th
 In symmetric relationships, the wording \code{(symmetric)} is added to indicate that there is no distinction of roles.
 }
 \description{
-Relative Trajectory Movement Assessment (RTMA) is a method for testing and qualifying of the relative movements of ecological trajectories (e.g. "convergence", "parallel" etc., see details) as described in Djeghri et al. (in prep). It is implemented in function \code{trajectoryRMA()}.
+Relative Trajectory Movement Assessment (RTMA) is a method for testing and qualifying of the relative movements of ecological trajectories (e.g. "convergence", "parallel" etc., see details) as described in Djeghri et al. (2026). It is implemented in function \code{trajectoryRMA()}.
 }
 \details{
 Function \code{trajectoryRMA} attributes a dynamic relationship to pairs of ecological trajectories A and B describing their relative movement. It does so by combining four tests:
@@ -81,10 +81,10 @@ RELATIONSHIP GROUPS: It is possible to further sort trajectory relationships in 
 \code{"approaching"} and \code{"departing"} and their weak versions, \code{"catch-up"}, \code{"escape"} and \code{"pursuit"}.}
 }
 Note that a given relationship may belong to two groups (either convergence or divergence group + oriented group) and that \code{"parallel"} and \code{"antiparallel"} relationships stand on their own, not belonging to any groups.
-In our experience, relationship groups have proven a useful conceptual tool to reveal large scale patterns particularly when addressing many trajectory relationships (see Djeghri et al. in prep).
+In our experience, relationship groups have proven a useful conceptual tool to reveal large scale patterns particularly when addressing many trajectory relationships (see Djeghri et al. 2026).
 
 LIMITATIONS: RTMA has some limitations, in particular it uses trend tests not well suited to study trajectories pairs with changing relative movements (e.g. if two trajectories cross each other, they are first converging then diverging).
-We advise users to not only rely on RTMA but to also visualize trajectories using function \code{\link{trajectoryPCoA}} for ecological interpretations. See Djeghri et al. (in prep) for more details.
+We advise users to not only rely on RTMA but to also visualize trajectories using function \code{\link{trajectoryPCoA}} for ecological interpretations. See Djeghri et al. (2026) for more details.
 Note also that, because RTMA incorporates a correction for multiple testing, it needs somewhat long trajectories to operate (minimum number of survey = 6 at alpha = 0.05).
 
 COMPUTATION TIME: The dynamic correspondence tests performed in RTMA are computationally costly permutation tests only used when all three convergence tests are non-significant.

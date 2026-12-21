@@ -116,7 +116,7 @@ the test uses the sequence of variability between states corresponding to the sa
 }
 In all cases, a Mann-Kendall test (see \code{\link{cor.test}}) is used to determine if the sequence of values is monotonously increasing or decreasing. Function \code{\link{trajectoryConvergencePlot}} provides options for plotting convergence/divergence between trajectories.
 
-Function \code{trajectoryCorrespondence} is used to study the dynamic correspondence between pairs of trajectories (Djeghri et al. in prep) sensitive to trajectory shape and direction of movement.
+Function \code{trajectoryCorrespondence} is used to study the dynamic correspondence between pairs of trajectories (Djeghri et al. 2026) sensitive to trajectory shape and direction of movement.
 The function performs a permutation test with a positive test statistic indicative of similar movement direction whereas a negative test statistic indicates trajectories going in opposed directions.
 This test requires the same numbers of surveys for all trajectories.
 
@@ -205,7 +205,7 @@ Besse, P., Guillouet, B., Loubes, J.-M. & François, R. (2016). Review and persp
 De \enc{Cáceres}{Caceres} M, Coll L, Legendre P, Allen RB, Wiser SK, Fortin MJ, Condit R & Hubbell S. (2019).
 Trajectory analysis in community ecology. Ecological Monographs 89, e01350.
 
-Djeghri et al. (in preparation) Uncovering the relative movements of ecological trajectories.
+Djeghri N, Gauthier O, Sturbois A, Meiners SJ, Allen R, De Cáceres M (2026) Uncovering the relative movements of ecological trajectories. Peer Community Journal 6: e54 (https://doi.org/10.24072/pcjournal.736).
 }
 \seealso{
 \code{\link{trajectoryMetrics}}, \code{\link{trajectoryPlot}}, \code{\link{trajectoryConvergencePlot}}, \code{\link{trajectoryRMA}}, \code{\link{transformTrajectories}}, \code{\link{trajectoryProjection}}, \code{\link{cor.test}}

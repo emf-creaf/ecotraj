@@ -12,7 +12,7 @@ home:
   - text: Package website
     href: https://emf-creaf.github.io/ecotraj
   - text: Reference book
-    href: https://emf-creaf.github.io/medfatebook/index.html
+    href: https://emf-creaf.github.io/ecotrajbook/index.html
 
 navbar:
   components:

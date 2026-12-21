@@ -13,9 +13,8 @@ defineTrajectories(d, sites, surveys = NULL, times = NULL)
 - d:
 
   A symmetric [`matrix`](https://rdrr.io/r/base/matrix.html) or an
-  object of class
-  [`dist`](https://rpkgs.datanovia.com/factoextra/reference/dist.html)
-  containing the distance values between pairs of ecological states..
+  object of class [`dist`](https://rdrr.io/r/stats/dist.html) containing
+  the distance values between pairs of ecological states..
 
 - sites:
 
@@ -37,8 +36,7 @@ defineTrajectories(d, sites, surveys = NULL, times = NULL)
 
 An object (list) of class `trajectories` with the following elements:
 
-- `d`: An object of class
-  [`dist`](https://rpkgs.datanovia.com/factoextra/reference/dist.html)
+- `d`: An object of class [`dist`](https://rdrr.io/r/stats/dist.html)
   containing relationships between ecological states
 
 - `metadata`: A data frame describing trajectory states, with the

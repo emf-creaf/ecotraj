@@ -24,13 +24,13 @@ Example datasets
 - [`northseaZoo`](https://emf-creaf.github.io/ecotraj/reference/northseaZoo.md)
   : North Sea zooplankton dataset
 - [`shorebirds`](https://emf-creaf.github.io/ecotraj/reference/shorebirds.md)
-  [`redtraj_LimMoez`](https://emf-creaf.github.io/ecotraj/reference/shorebirds.md)
   [`Ds_LimMoez`](https://emf-creaf.github.io/ecotraj/reference/shorebirds.md)
+  [`redtraj_LimMoez`](https://emf-creaf.github.io/ecotraj/reference/shorebirds.md)
   [`Traj_metrics_LimMoez`](https://emf-creaf.github.io/ecotraj/reference/shorebirds.md)
-  : Shorebirds dataset
+  : Shorebirds datasets
 - [`brentgeese`](https://emf-creaf.github.io/ecotraj/reference/brentgeese.md)
   [`Traj_GF_metrics_ALL_BC`](https://emf-creaf.github.io/ecotraj/reference/brentgeese.md)
-  : Brent Geese trajectory metrics
+  : Brent Geese movement metrics metrics
 
 ## Trajectory data
 

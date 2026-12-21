@@ -157,3 +157,27 @@ test_that("Cycles and fixed date trajectories can keep reference points",{
   dfull <- as.matrix(xToyRef$d)
   expect_equal(res$distances[["Ref A"]], unname(dfull[match(fd0$metadata$times, timesToy), 32]))
 })
+
+test_that("Cycles transformed with reference points keep them",{
+  cyc <- extractCycles(xToyRef, cycleDurationToy, drop_reference = FALSE)
+  for(f in c("averageTrajectories", "smoothTrajectories")) {
+    out <- do.call(f, list(cyc, drop_reference = FALSE))
+    out0 <- do.call(f, list(cyc))
+    n0 <- nrow(out0$metadata)
+    expect_s3_class(out, "cycles")
+    expect_equal(out$metadata$reference, c(rep(NA, n0), "Ref A", "Ref B"))
+    expect_equal(as.matrix(out$d)[1:n0, 1:n0], as.matrix(out0$d), ignore_attr = TRUE)
+    png(tempfile())
+    pcoa <- cyclePCoA(out)
+    pcoa0 <- cyclePCoA(out0)
+    dev.off()
+    expect_equal(nrow(pcoa$points), nrow(pcoa0$points) + 2)
+  }
+  # Average cycle states are means of states with the same date
+  avg <- averageTrajectories(cyc, drop_reference = FALSE)
+  ia <- which(!is.na(avg$metadata$cycles))
+  co <- t(sapply(avg$metadata$dates[ia], 
+                 function(dd) colMeans(matToy[(timesToy %% cycleDurationToy)==dd & timesToy < 30, , drop = FALSE])))
+  expect_equal(as.matrix(avg$d)[ia, nrow(avg$metadata) - 1], 
+               sqrt(colSums((t(co) - refsToy[1,])^2)), ignore_attr = TRUE)
+})

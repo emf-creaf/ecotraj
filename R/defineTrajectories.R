@@ -27,7 +27,8 @@
 #' If \code{surveys} is not provided, but \code{times} is available, surveys will be taken as the order of times. Otherwise, \code{surveys} will be assumed to be in order for all the occurrences of the same value of \code{sites}.
 #' If \code{times} is not provided, then it is made equal to \code{surveys}.
 #' If \code{reference} is supplied, the values of \code{sites}, \code{surveys} and \code{times} corresponding to reference points are ignored and set to \code{NA} in the output metadata.
-#' Reference points are only used for display (see \code{\link{trajectoryPCoA}}): trajectory analysis and transformation functions remove them from their input (see also \code{\link{subsetTrajectories}}).
+#' Reference points are only used for display and comparison (see \code{\link{trajectoryPCoA}} and \code{\link{trajectoryReferenceComparison}}): trajectory analysis and transformation functions remove them from their input (see also \code{\link{subsetTrajectories}}), 
+#' although some functions allow keeping them using argument \code{drop_reference} (e.g. \code{\link{extractCycles}} or \code{\link{smoothTrajectories}}).
 #'
 #' @aliases trajectories
 #' @seealso \code{\link{subsetTrajectories}}

@@ -149,3 +149,43 @@ test_that("Trajectory states can be compared to reference points",{
   expect_error(trajectoryReferenceComparison(defineTrajectories(d, sites)))
   expect_error(trajectoryReferenceComparison(x_ref, m = 1))
 })
+
+test_that("Transformation functions can keep reference points",{
+  sites4 <- rep(c("1", "2"), each = 4)
+  surveys4 <- rep(1:4, 2)
+  xy4 <- cbind(c(0, 0.2, 0, 0.3, 1, 1.2, 1.1, 1.4), c(0, 1, 2, 3, 0, 1, 2, 3))
+  R <- rbind(c(0.5, 3.5), c(0.5, -0.5))
+  x <- defineTrajectories(dist(rbind(xy4, R)), c(sites4, NA, NA), c(surveys4, NA, NA),
+                          reference = c(rep(NA, 8), "Ref 1", "Ref 2"))
+  # Checks output with reference points against default output and exact coordinates of transformed states
+  check_ref <- function(out, out0, coords) {
+    m <- nrow(out0$metadata)
+    D <- as.matrix(out$d)
+    expect_equal(nrow(out$metadata), m + 2)
+    expect_equal(D[1:m, 1:m], as.matrix(out0$d), ignore_attr = TRUE)
+    expect_equal(out$metadata[1:m, names(out0$metadata)], out0$metadata, ignore_attr = TRUE)
+    expect_equal(out$metadata$reference, c(rep(NA, m), "Ref 1", "Ref 2"))
+    expect_equal(D[m + 1, m + 2], sqrt(sum((R[1,] - R[2,])^2)))
+    expect_equal(D[1:m, m + 1:2], as.matrix(dist(rbind(coords, R)))[1:m, m + 1:2], ignore_attr = TRUE)
+  }
+  # Interpolation (linear in time)
+  ti <- c(1.5, 2.5, 3.5)
+  co <- do.call(rbind, lapply(c("1", "2"), function(s) cbind(approx(1:4, xy4[sites4==s, 1], ti)$y,
+                                                         approx(1:4, xy4[sites4==s, 2], ti)$y)))
+  check_ref(interpolateTrajectories(x, ti, drop_reference = FALSE), interpolateTrajectories(x, ti), co)
+  # Averaging (mean coordinates of corresponding surveys)
+  avg <- (xy4[1:4, ] + xy4[5:8, ])/2
+  check_ref(averageTrajectories(x, drop_reference = FALSE), averageTrajectories(x), avg)
+  check_ref(averageTrajectories(x, keep_members = TRUE, drop_reference = FALSE), 
+            averageTrajectories(x, keep_members = TRUE), rbind(xy4, avg))
+  # Smoothing (Gaussian-kernel weighted means, fixed endpoints)
+  sm <- xy4
+  for(s in 0:1) for(i in 2:3) {
+    w <- exp(-((1:4) - i)^2/2)
+    sm[s*4 + i, ] <- colSums((w/sum(w))*xy4[s*4 + 1:4, ])
+  }
+  check_ref(smoothTrajectories(x, drop_reference = FALSE), smoothTrajectories(x), sm)
+  # Reference points are dropped by default (and always when centering)
+  expect_null(smoothTrajectories(x)$metadata$reference)
+  expect_null(centerTrajectories(x)$metadata$reference)
+})

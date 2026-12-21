@@ -37,6 +37,11 @@
 #' When using transformation functions on objects of class \code{\link{cycles}} or \code{\link{fd.trajectories}}, the corresponding transformations are applied to trajectory subsections (e.g. cycles) instead of
 #' being applied to the whole trajectory.
 #' 
+#' Reference points (see \code{reference} in \code{\link{defineTrajectories}}) do not affect the transformation of trajectory states. 
+#' Function \code{centerTrajectories} always removes reference points, whereas functions \code{smoothTrajectories}, \code{averageTrajectories} and \code{interpolateTrajectories}
+#' remove them by default but keep them (at the end of the output) if \code{drop_reference = FALSE}. In this case, distances between reference points and transformed trajectory states are recalculated
+#' (transformed states are weighted averages of original trajectory states), whereas distances among reference points are not modified.
+#' 
 #' @return 
 #' A modified object of class \code{\link{trajectories}}, where distance matrix has been transformed. When calling \code{interpolateTrajectories} and \code{averageTrajectories},
 #' also the number of observations and metadata is likely to be affected.
@@ -53,6 +58,34 @@
 #' 
 #' @seealso \code{\link{trajectoryPlot}} \code{\link{trajectoryMetrics}} \code{\link{trajectoryComparison}}
 #' 
+#' @examples
+#' #Description of sites and surveys
+#' sites <- c("1","1","1","1","2","2","2","2")
+#' surveys <- c(1,2,3,4,1,2,3,4)
+#' 
+#' #Raw data table (plus two reference points)
+#' xy <- cbind(c(0, 0.2, 0, 0.3, 1, 1.2, 1.1, 1.4),
+#'             c(0, 1, 2, 3, 0, 1, 2, 3))
+#' xy_ref <- rbind(xy, c(0.5, 3.5), c(0.5, -0.5))
+#' 
+#' #Define trajectories with reference points
+#' x <- defineTrajectories(dist(xy_ref), c(sites, NA, NA), c(surveys, NA, NA),
+#'                         reference = c(rep(NA, 8), "Ref 1", "Ref 2"))
+#' 
+#' #Smooth trajectories (reference points are dropped by default)
+#' x_smooth <- smoothTrajectories(x)
+#' 
+#' #Smooth trajectories, keeping reference points
+#' x_smooth_ref <- smoothTrajectories(x, drop_reference = FALSE)
+#' trajectoryPCoA(x_smooth_ref, traj.colors = c("black", "red"))
+#' 
+#' #Average trajectory, keeping members and reference points
+#' x_avg <- averageTrajectories(x, keep_members = TRUE, drop_reference = FALSE)
+#' trajectoryPCoA(x_avg, traj.colors = c("black", "red", "blue"))
+#' 
+#' #Interpolate trajectories, keeping reference points
+#' x_int <- interpolateTrajectories(x, times = c(1.5, 2.5, 3.5), drop_reference = FALSE)
+#' x_int$metadata
 
 
 #' @rdname transformTrajectories
@@ -61,8 +94,9 @@
 #' @param kernel_scale Scale of the Gaussian kernel, related to survey times
 #' @param fixed_endpoints A logical flag to force keeping the location of trajectory endpoints unmodified
 #' @export
-smoothTrajectories<-function(x, survey_times = NULL, kernel_scale = 1, fixed_endpoints = TRUE) {
+smoothTrajectories<-function(x, survey_times = NULL, kernel_scale = 1, fixed_endpoints = TRUE, drop_reference = TRUE) {
   if(!inherits(x, "trajectories")) stop("'x' should be of class `trajectories`")
+  x_orig <- x
   x <- .dropReference(x)
 
   d <- x$d
@@ -120,6 +154,8 @@ smoothTrajectories<-function(x, survey_times = NULL, kernel_scale = 1, fixed_end
   
   # Replace distance matrix with distances between clusters
   x$d <- .distanceBetweenClusters(as.matrix(d), umat_smooth)
+  # Add reference points (if required)
+  if(!drop_reference) x <- .appendReferenceTransformed(x, x_orig, umat_smooth)
   return(x)
 }
 
@@ -199,8 +235,9 @@ centerTrajectories<-function(x, exclude = integer(0)) {
 #' @param keep_members Boolean flag to keep the group member trajectories in the result
 #' @param output_name A string with the name for the average trajectory
 #' @export
-averageTrajectories<-function(x, group = NULL, keep_members = FALSE, output_name = "average") {
+averageTrajectories<-function(x, group = NULL, keep_members = FALSE, output_name = "average", drop_reference = TRUE) {
   if(!inherits(x, "trajectories")) stop("'x' should be of class `trajectories`")
+  x_orig <- x
   x <- .dropReference(x)
   if(!is.synchronous(x)) stop("Trajectories need to be synchronous for trajectory averaging.")
   if(sum(x$metadata$sites %in% output_name)>0) stop("'output_name' should not correspond to a site or sub-trajectory name")
@@ -277,6 +314,9 @@ averageTrajectories<-function(x, group = NULL, keep_members = FALSE, output_name
   if(!keep_members) member_selection <- !(sites %in% group)
   is_selected <- c(member_selection, average_selection)
   x$d <- as.dist(Dmat_final[is_selected, is_selected])
+  # Weights of output states with respect to input states (each doubled row maps to an input state)
+  Map_doubled <- rbind(diag(n), diag(n))[sel, , drop = FALSE]
+  W <- (t(H) %*% Map_doubled)[is_selected, , drop = FALSE]
   meta_ave <- x$metadata[sites %in% group, , drop = FALSE]
   meta_ave <- meta_ave[average_selection, , drop = FALSE]
   
@@ -306,6 +346,8 @@ averageTrajectories<-function(x, group = NULL, keep_members = FALSE, output_name
     dModif <- rbind(cbind(dModif,dModif[avFirst,]),c(dModif[avFirst,],0)) #duplicate first internal state
     dModif <- dModif[-avExt,-avExt]#remove average cycle's external states
     x$d <- as.dist(dModif)
+    W <- rbind(W, W[avFirst,])
+    W <- W[-avExt, , drop = FALSE]
     
     x$metadata <- rbind(x$metadata,x$metadata[avFirst,])
     x$metadata <- x$metadata[-avExt,]
@@ -317,6 +359,8 @@ averageTrajectories<-function(x, group = NULL, keep_members = FALSE, output_name
     x$metadata$times[nrow(x$metadata)] <- x$metadata$times[nrow(x$metadata)]+cycleDur
     x$metadata$internal[nrow(x$metadata)] <- FALSE
   }
+  # Add reference points (if required)
+  if(!drop_reference) x <- .appendReferenceTransformed(x, x_orig, W)
   
   return(x)
 }
@@ -324,9 +368,11 @@ averageTrajectories<-function(x, group = NULL, keep_members = FALSE, output_name
 
 #' @rdname transformTrajectories
 #' @param times A numeric vector indicating new observation times for trajectories. Values should be comprised between time limits of the original trajectories.
+#' @param drop_reference A boolean flag to indicate whether reference points (see \code{reference} in \code{\link{defineTrajectories}}) should be dropped from the output of \code{smoothTrajectories}, \code{averageTrajectories} and \code{interpolateTrajectories} (see details).
 #' @export
-interpolateTrajectories<-function(x, times) {
+interpolateTrajectories<-function(x, times, drop_reference = TRUE) {
   if(!inherits(x, "trajectories")) stop("'x' should be of class `trajectories`")
+  x_orig <- x
   x <- .dropReference(x)
   if(!inherits(times, "numeric") && !inherits(times, "integer")) stop("'times' should be a numeric vector")
   if(length(unique(times)) < length(times)) stop("Time values must be unique")
@@ -391,11 +437,14 @@ interpolateTrajectories<-function(x, times) {
   colnames(dmat_new) <- 1:n_new
   # Diagonal
   for(i in 1:n_new) dmat_new[i,i] <- 0
+  # Weights of new states with respect to original states
+  W <- matrix(0, nrow = n_new, ncol = nrow(dmat))
   # Distances between existing points
   for(i in which(is_old)) {
     site_i <- sites_new[i]
     time_i <- times_new[i]
     r_i <- which((times_old ==time_i) & (sites == site_i))
+    W[i, r_i] <- 1
     for(j in which(is_old)) {
       site_j <- sites_new[j]
       time_j <- times_new[j]
@@ -415,6 +464,8 @@ interpolateTrajectories<-function(x, times) {
     r_bef_i <- which((times_old ==time_bef_i) & (sites == site_i))
     r_aft_i <- which((times_old ==time_aft_i) & (sites == site_i))
     dref <- dmat[r_bef_i, r_aft_i]
+    W[i, r_bef_i] <- 1 - p
+    W[i, r_aft_i] <- p
     for(j in which(is_old)) {
       site_j <- sites_new[j]
       time_j <- times_new[j]
@@ -462,5 +513,36 @@ interpolateTrajectories<-function(x, times) {
   rownames(dmat_new) <- NULL
   colnames(dmat_new) <- NULL
   # print(dmat_new)
-  return(defineTrajectories(as.dist(dmat_new), sites = sites_new[sel], times = times_new[sel]))
+  out <- defineTrajectories(as.dist(dmat_new), sites = sites_new[sel], times = times_new[sel])
+  # Add reference points (if required)
+  if(!drop_reference) out <- .appendReferenceTransformed(out, x_orig, W[sel, , drop = FALSE])
+  return(out)
+}
+
+# Appends reference points of 'x_orig' (if any) to the transformed object 'x_new'. 
+# Each state of 'x_new' is an affine combination (rows of 'W', summing to one) of the 
+# trajectory states (i.e. non-reference states) of 'x_orig'.
+.appendReferenceTransformed <- function(x_new, x_orig, W) {
+  refs <- .referenceIndices(x_orig)
+  nref <- length(refs$ref)
+  if(nref == 0) return(x_new)
+  D2 <- as.matrix(x_orig$d)^2
+  m <- nrow(W)
+  # Squared distances from reference points to transformed states
+  q <- 0.5*rowSums((W %*% D2[refs$traj, refs$traj, drop = FALSE]) * W)
+  d2 <- D2[refs$ref, refs$traj, drop = FALSE] %*% t(W) - matrix(q, nrow = nref, ncol = m, byrow = TRUE)
+  d2[d2 < 0] <- 0
+  dref <- sqrt(d2)
+  dnew <- as.matrix(x_new$d)
+  dfull <- rbind(cbind(dnew, t(dref)), 
+                 cbind(dref, as.matrix(x_orig$d)[refs$ref, refs$ref, drop = FALSE]))
+  rownames(dfull) <- NULL
+  colnames(dfull) <- NULL
+  x_new$d <- as.dist(dfull)
+  meta_ref <- x_new$metadata[rep(NA_integer_, nref), , drop = FALSE]
+  x_new$metadata <- rbind(x_new$metadata, meta_ref)
+  x_new$metadata$reference <- c(rep(NA, m), refs$labels)
+  row.names(x_new$metadata) <- NULL
+  if(!is.null(x_new$interpolationInfo)) x_new$interpolationInfo <- c(x_new$interpolationInfo, rep(NA, nref))
+  return(x_new)
 }

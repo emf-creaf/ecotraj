@@ -4,6 +4,7 @@
 * New function trajectoryReferenceComparison() to calculate distances and fuzzy memberships (fuzzy C-means) of trajectory states to reference points.
 * Functions extractCycles(), extractFixedDateTrajectories() and extractTrajectorySections() gain argument 'drop_reference' to keep reference points in their output (e.g. to be used in trajectoryReferenceComparison()).
 * Functions cyclePCoA() and fixedDateTrajectoryPCoA() display reference points, if present in their input.
+* Functions smoothTrajectories(), averageTrajectories() and interpolateTrajectories() gain argument 'drop_reference' to keep reference points in their output (reference points do not affect transformations).
 
 # ecotraj 1.2.3
 * New function trajectoryCorrelation() to perform a Mantel test between the state distances of two trajectory objects (uses vegan::mantel()). New function trajectoryWindowCorrelation() to calculate it on moving windows.

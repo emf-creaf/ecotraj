@@ -31,6 +31,7 @@
 #' is.synchronous(x2)
 is.synchronous<-function(x) {
   if(!inherits(x, "trajectories")) stop("'x' should be of class `trajectories`")
+  x <- .dropReference(x)
   
   times <- x$metadata$times
   if(inherits(x, "fd.trajectories")) {

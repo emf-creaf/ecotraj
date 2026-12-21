@@ -125,6 +125,7 @@ trajectoryRMA <- function(x,
   
   if(!inherits(x,"trajectories"))
     stop ("'x' should be of class 'trajectory'")
+  x <- .dropReference(x)
   if(inherits(x, "fd.trajectories")) {
     sites <- x$metadata$fdT
   } else if(inherits(x, "cycles")) {

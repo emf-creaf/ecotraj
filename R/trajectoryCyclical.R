@@ -185,6 +185,7 @@ extractCycles <- function(x,
                           minEcolStates = 3)
 {
   if(!inherits(x, "trajectories")) stop("'x' should be of class `trajectories`")
+  x <- .dropReference(x)
   if(inherits(x, "fd.trajectories")) stop("'x' should NOT be of class `fd.trajectories`")
   if(inherits(x, "cycles")) stop("'x' should NOT be of class `cycles`")
   if(inherits(x, "sections")) stop("'x' should NOT be of class `sections`")
@@ -291,6 +292,7 @@ extractFixedDateTrajectories <- function (x,
                                           minEcolStates = 2)
 {
   if(!inherits(x, "trajectories")) stop("'x' should be of class `trajectories`")
+  x <- .dropReference(x)
   if(inherits(x, "fd.trajectories")) stop("'x' should NOT be of class `fd.trajectories`")
   if(inherits(x, "cycles")) stop("'x' should NOT be of class `cycles`")
   if(inherits(x, "sections")) stop("'x' should NOT be of class `sections`")
@@ -363,6 +365,7 @@ cycleConvexity <- function(x,
                            add = TRUE)
 {
   if(!inherits(x, "trajectories")) stop("'x' should be of class `trajectories`")
+  x <- .dropReference(x)
   if(inherits(x, "fd.trajectories")) stop("'x' should NOT be of class `fd.trajectories`")
   if(inherits(x, "cycles")) stop("'x' should NOT be of class `cycles`")
   if(inherits(x, "sections")) stop("'x' should NOT be of class `sections`")
@@ -427,6 +430,7 @@ cycleShifts <- function (x,
                          add = TRUE)
 {
   if(!inherits(x, "trajectories")) stop("'x' should be of class `trajectories`")
+  x <- .dropReference(x)
   if(inherits(x, "fd.trajectories")) stop("'x' should NOT be of class `fd.trajectories`")
   if(inherits(x, "cycles")) stop("'x' should NOT be of class `cycles`")
   if(inherits(x, "sections")) stop("'x' should NOT be of class `sections`")
@@ -555,6 +559,7 @@ cycleMetrics <- function(x,
                          add = TRUE)
 {
   if(!inherits(x, "trajectories")) stop("'x' should be of class `trajectories`")
+  x <- .dropReference(x)
   if(inherits(x, "fd.trajectories")) stop("'x' should NOT be of class `fd.trajectories`")
   if(inherits(x, "cycles")) stop("'x' should NOT be of class `cycles`")
   if(inherits(x, "sections")) stop("'x' should NOT be of class `sections`")

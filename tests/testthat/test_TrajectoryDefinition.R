@@ -54,3 +54,71 @@ test_that("Trajectories can be transformed", {
   expect_s3_class(interpolateTrajectories(x, c(1.5, 2.5)),"trajectories")
 })
 
+
+test_that("Trajectories can include reference points",{
+  xy_ref <- rbind(xy, c(0.25, 2.5), c(1, 0))
+  d_ref <- dist(xy_ref)
+  reference <- c(rep(NA, 6), "Ref 1", "Ref 2")
+  x <- defineTrajectories(d_ref, c(sites, "R", "R"), c(surveys, 1, 2), c(times, 5, 6), reference = reference)
+  expect_s3_class(x, "trajectories")
+  expect_equal(x$metadata$reference, reference)
+  expect_true(all(is.na(x$metadata[7:8, c("sites", "surveys", "times")])))
+  expect_equal(x$metadata$surveys[1:6], surveys)
+  # Missing values for reference points and imputation of surveys
+  x2 <- defineTrajectories(d_ref, c(sites, NA, NA), reference = reference)
+  expect_equal(x2$metadata$surveys[1:6], surveys)
+  expect_true(all(is.na(x2$metadata$times[7:8])))
+  x3 <- defineTrajectories(d_ref, c(sites, NA, NA), times = c(times, NA, NA), reference = reference)
+  expect_equal(x3$metadata$surveys[1:6], surveys)
+  # No reference column if reference is not supplied
+  expect_null(defineTrajectories(d, sites)$metadata$reference)
+  # Errors
+  expect_error(defineTrajectories(d_ref, c(sites, NA, NA)))
+  expect_error(defineTrajectories(d_ref, c(sites, NA, NA), reference = reference[1:7]))
+})
+
+test_that("Reference points can be dropped or kept when subsetting",{
+  xy_ref <- rbind(xy, c(0.25, 2.5), c(1, 0))
+  reference <- c(rep(NA, 6), "Ref 1", "Ref 2")
+  x <- defineTrajectories(dist(xy_ref), c(sites, NA, NA), times = c(times, NA, NA), reference = reference)
+  x_drop <- subsetTrajectories(x)
+  expect_equal(nrow(x_drop$metadata), 6)
+  expect_equal(attr(x_drop$d, "Size"), 6)
+  expect_null(x_drop$metadata$reference)
+  expect_equal(as.vector(x_drop$d), as.vector(d))
+  expect_s3_class(trajectoryLengths(x_drop), "data.frame")
+  x_keep <- subsetTrajectories(x, drop_reference = FALSE)
+  expect_equal(x_keep$metadata, x$metadata)
+  x_keep2 <- subsetTrajectories(x, "2", window_selection = c(2, 4), drop_reference = FALSE)
+  expect_equal(x_keep2$metadata$sites, c("2", "2", NA, NA))
+  expect_equal(x_keep2$metadata$reference, c(NA, NA, "Ref 1", "Ref 2"))
+  expect_equal(attr(x_keep2$d, "Size"), 4)
+})
+
+test_that("Analysis functions ignore reference points",{
+  x <- defineTrajectories(d, sites, surveys, times)
+  x_ref <- defineTrajectories(dist(rbind(xy, c(0.25, 2.5), c(1, 0))), c(sites, NA, NA), 
+                              c(surveys, NA, NA), c(times, NA, NA),
+                              reference = c(rep(NA, 6), "Ref 1", "Ref 2"))
+  expect_equal(trajectoryLengths(x_ref), trajectoryLengths(x))
+  expect_equal(trajectorySpeeds(x_ref), trajectorySpeeds(x))
+  expect_equal(trajectoryAngles(x_ref), trajectoryAngles(x))
+  expect_equal(trajectoryDirectionality(x_ref), trajectoryDirectionality(x))
+  expect_equal(trajectoryInternalVariation(x_ref), trajectoryInternalVariation(x))
+  expect_equal(trajectoryMetrics(x_ref), trajectoryMetrics(x))
+  expect_equal(trajectoryWindowMetrics(x_ref, 1), trajectoryWindowMetrics(x, 1))
+  expect_equal(segmentDistances(x_ref), segmentDistances(x))
+  expect_equal(trajectoryDistances(x_ref), trajectoryDistances(x))
+  expect_equal(trajectoryConvergence(x_ref), trajectoryConvergence(x))
+  expect_equal(trajectoryShifts(x_ref), trajectoryShifts(x))
+  expect_equal(dynamicVariation(x_ref), dynamicVariation(x))
+  expect_equal(is.synchronous(x_ref), is.synchronous(x))
+  xs <- defineTrajectories(d, sites, surveys)
+  xs_ref <- subsetTrajectories(x_ref, drop_reference = FALSE)
+  xs_ref$metadata$times <- xs_ref$metadata$surveys
+  expect_equal(variationDecomposition(xs_ref), variationDecomposition(xs))
+  expect_equal(centerTrajectories(x_ref), centerTrajectories(x))
+  expect_equal(smoothTrajectories(x_ref), smoothTrajectories(x))
+  expect_equal(averageTrajectories(xs_ref), averageTrajectories(xs))
+  expect_equal(interpolateTrajectories(x_ref, c(1.5, 2.5)), interpolateTrajectories(x, c(1.5, 2.5)))
+})

@@ -61,6 +61,8 @@
 #' # Mantel correlation in moving windows of +/- 1 survey
 #' trajectoryWindowCorrelation(x1, x2, bandwidth = 1, permutations = 99)
 trajectoryCorrelation <- function(x, y, method = "pearson", permutations = 999, ...) {
+  x <- .dropReference(x)
+  y <- .dropReference(y)
   dy <- .alignTrajectoryStates(x, y)
   return(mantel(x$d, as.dist(dy), method = method, permutations = permutations, ...))
 }
@@ -68,6 +70,8 @@ trajectoryCorrelation <- function(x, y, method = "pearson", permutations = 999, 
 #' @rdname trajectoryCorrelation
 #' @export
 trajectoryWindowCorrelation <- function(x, y, bandwidth, type = "surveys", method = "pearson", permutations = 999, ...) {
+  x <- .dropReference(x)
+  y <- .dropReference(y)
   dy <- .alignTrajectoryStates(x, y)
   type <- match.arg(type, c("surveys", "times"))
   if(!is.numeric(bandwidth)) stop("'bandwidth' should be an numeric value")

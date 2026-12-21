@@ -6,7 +6,15 @@
 #' \item{Function \code{trajectoryPCoA} performs principal coordinates analysis (\code{\link{cmdscale}}) and draws trajectories in the ordination scatterplot.}
 #' \item{Function \code{trajectoryPlot} draws trajectories in a scatter plot corresponding to the input coordinates.}
 #' }
-#'  
+#' 
+#' @details
+#' Both functions can display isolated reference points (e.g. reference states or targets) in addition to trajectories.
+#' Reference points are drawn as symbols with a text label, and they are not joined by arrows.
+#' In \code{trajectoryPlot}, reference points are identified using argument \code{reference}, a vector with one value per row of \code{coords}.
+#' In \code{trajectoryPCoA}, they are identified using column \code{reference} in \code{x$metadata}, which can be created 
+#' using argument \code{reference} in \code{\link{defineTrajectories}} (reference points participate in the PCoA, since they are part of \code{x$d}).
+#' In both cases, \code{NA} (or empty string) values indicate trajectory states, whereas any other value indicates a reference point and is used as its label.
+#' Values of \code{sites}, \code{surveys} and \code{times} for reference points are ignored, and colors in \code{traj.colors} refer to trajectories only.
 #' 
 #' @encoding UTF-8
 #' @name trajectoryPlot
@@ -48,6 +56,20 @@
 #' #Draw trajectories in a PCoA
 #' trajectoryPCoA(x, 
 #'                traj.colors = c("black","red"), lwd = 2)   
+#' 
+#' #Add two reference points (NA values indicate trajectory states)
+#' xy_ref <- rbind(xy, c(0.25, 2.5), c(1, 0))
+#' sites_ref <- c(sites, NA, NA)
+#' surveys_ref <- c(surveys, NA, NA)
+#' reference <- c(rep(NA, 6), "Ref 1", "Ref 2")
+#' trajectoryPlot(xy_ref, sites_ref, surveys_ref, 
+#'                traj.colors = c("black","red"), lwd = 2,
+#'                reference = reference)
+#' 
+#' x_ref <- defineTrajectories(dist(xy_ref), sites_ref, surveys_ref, 
+#'                             reference = reference)
+#' trajectoryPCoA(x_ref, 
+#'                traj.colors = c("black","red"), lwd = 2)
 #'   
 #' #Should give the same results if surveys are not in order 
 #' #(here we switch surveys for site 2)
@@ -65,19 +87,22 @@
 #'                traj.colors = c("black","red"), lwd = 2)   
 
 #' @rdname trajectoryPlot
-#' @param traj.colors A vector of colors (one per site). If \code{selection != NULL} the length of the color vector should be equal to the number of sites selected.
+#' @param traj.colors A vector of colors (one per trajectory, reference points excluded). If \code{selection != NULL} the length of the color vector should be equal to the number of sites selected.
 #' @param survey.labels A boolean flag to indicate whether surveys should be added as text next to arrow endpoints
 #' @param time.labels A boolean flag to indicate whether times should be added as text next to arrow endpoints
 #' @param axes The pair of principal coordinates to be plotted.
+#' @param ref.pch,ref.col,ref.cex Symbol, color and size (also used for labels) of reference points.
 #' @param ... Additional parameters for function \code{\link{arrows}}.
 #' @export
 trajectoryPCoA<-function(x, traj.colors = NULL, axes=c(1,2), 
-                         survey.labels = FALSE, time.labels = FALSE, ...) {
+                         survey.labels = FALSE, time.labels = FALSE, 
+                         ref.pch = 19, ref.col = "black", ref.cex = 1, ...) {
   if(!inherits(x, "trajectories")) stop("'x' should be of class `trajectories`")
 
   d <- x$d
   surveys <- x$metadata$surveys
   times <- x$metadata$times
+  reference <- x$metadata$reference
   # This allows treating fixed date trajectories as sites for plotting purposes
   if(inherits(x, "fd.trajectories")) {
     sites <- x$metadata$fdT
@@ -89,7 +114,8 @@ trajectoryPCoA<-function(x, traj.colors = NULL, axes=c(1,2),
   } else {
     sites <- x$metadata$sites
   }
-  siteIDs <- unique(sites)
+  isref <- .isReference(reference, length(sites))
+  siteIDs <- unique(sites[!isref])
 
   cmd_D2 <- cmdscale(d,eig=TRUE, add=TRUE, k=nrow(as.matrix(d))-1)
   
@@ -102,10 +128,11 @@ trajectoryPCoA<-function(x, traj.colors = NULL, axes=c(1,2),
        ylab=paste0("PCoA ",axes[2]," (", round(100*cmd_D2$eig[axes[2]]/sum(cmd_D2$eig)),"%)"))
   
   #Draw arrows
-  for(i in 1:length(siteIDs)) {
-    ind_surv <- which(sites==siteIDs[i])
+  for(i in seq_along(siteIDs)) {
+    ind_surv <- which(sites==siteIDs[i] & !isref)
     #Surveys may not be in order
-    if(!is.null(surveys)) ind_surv = ind_surv[order(surveys[sites==siteIDs[i]])]
+    if(!is.null(surveys)) ind_surv <- ind_surv[order(surveys[ind_surv])]
+    if(length(ind_surv) < 2) next
     for(t in 1:(length(ind_surv)-1)) {
       niini <-ind_surv[t]
       nifin <-ind_surv[t+1]
@@ -125,6 +152,8 @@ trajectoryPCoA<-function(x, traj.colors = NULL, axes=c(1,2),
       }
     }
   }
+  #Draw reference points
+  if(any(isref)) .drawReferencePoints(x, y, reference, isref, ref.pch, ref.col, ref.cex)
   #Return cmdscale result
   invisible(cmd_D2)
 }
@@ -134,20 +163,27 @@ trajectoryPCoA<-function(x, traj.colors = NULL, axes=c(1,2),
 #' @param sites A vector indicating the site corresponding to each ecological state.
 #' @param surveys A vector indicating the survey corresponding to each ecological state (only necessary when surveys are not in order).
 #' @param times A numeric vector indicating survey times.
+#' @param reference A vector of length equal to the number of rows in \code{coords}, with \code{NA} values for trajectory states and labels for reference points (see details). If \code{NULL} all rows are considered trajectory states.
 #' @export
 trajectoryPlot<-function(coords, sites, surveys = NULL, times = NULL, traj.colors = NULL, axes=c(1,2), 
-                         survey.labels = FALSE, time.labels = FALSE, ...) {
+                         survey.labels = FALSE, time.labels = FALSE, 
+                         reference = NULL, ref.pch = 19, ref.col = "black", ref.cex = 1, ...) {
   if(length(sites)!=nrow(coords)) stop("'sites' needs to be of length equal to the number of rows in 'coords'")
+  if(!is.null(reference)) {
+    if(length(reference)!=nrow(coords)) stop("'reference' needs to be of length equal to the number of rows in 'coords'")
+  }
+  isref <- .isReference(reference, nrow(coords))
   if(!is.null(surveys)) {
     if(length(sites)!=length(surveys)) stop("'sites' and 'surveys' need to be of the same length")
   } else {
     surveys <- rep(NA, length(sites))
-    for(s in unique(sites)) {
-      surveys[sites==s] <- 1:sum(sites==s)
+    for(s in unique(sites[!isref])) {
+      sel <- (sites==s) & !isref
+      surveys[sel] <- 1:sum(sel)
     }
   }
   
-  siteIDs <- unique(sites)
+  siteIDs <- unique(sites[!isref])
 
   xp <- coords[, axes[1]]
   yp <- coords[,axes[2]]
@@ -155,10 +191,11 @@ trajectoryPlot<-function(coords, sites, surveys = NULL, times = NULL, traj.color
        ylab=paste0("Axis ",axes[2]))
   
   #Draw arrows
-  for(i in 1:length(siteIDs)) {
-    ind_surv <- which(sites==siteIDs[i])
+  for(i in seq_along(siteIDs)) {
+    ind_surv <- which(sites==siteIDs[i] & !isref)
     #Surveys may not be in order
-    if(!is.null(surveys)) ind_surv = ind_surv[order(surveys[sites==siteIDs[i]])]
+    if(!is.null(surveys)) ind_surv <- ind_surv[order(surveys[ind_surv])]
+    if(length(ind_surv) < 2) next
     for(t in 1:(length(ind_surv)-1)) {
       niini <-ind_surv[t]
       nifin <-ind_surv[t+1]
@@ -179,4 +216,18 @@ trajectoryPlot<-function(coords, sites, surveys = NULL, times = NULL, traj.color
       
     }
   }
+  #Draw reference points
+  if(any(isref)) .drawReferencePoints(xp, yp, reference, isref, ref.pch, ref.col, ref.cex)
+}
+
+# Logical vector indicating which states are reference points (non-NA, non-empty values)
+.isReference <- function(reference, n) {
+  if(is.null(reference)) return(rep(FALSE, n))
+  !is.na(reference) & as.character(reference) != ""
+}
+
+# Draws reference points with their labels
+.drawReferencePoints <- function(xp, yp, reference, isref, ref.pch, ref.col, ref.cex) {
+  points(xp[isref], yp[isref], pch = ref.pch, col = ref.col, cex = ref.cex)
+  text(xp[isref], yp[isref], labels = as.character(reference[isref]), pos = 3, col = ref.col, cex = ref.cex, xpd = TRUE)
 }

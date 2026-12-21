@@ -121,6 +121,7 @@
 #' @export
 trajectoryLengths<-function(x, relativeToInitial = FALSE, all=FALSE) {
   if(!inherits(x, "trajectories")) stop("'x' should be of class `trajectories`")
+  x <- .dropReference(x)
   
   d <- x$d
   surveys <- x$metadata$surveys
@@ -235,6 +236,7 @@ trajectoryLengths2D<-function(xy, sites, surveys = NULL, relativeToInitial=FALSE
 #' @export
 trajectorySpeeds<-function(x) {
   if(!inherits(x, "trajectories")) stop("'x' should be of class `trajectories`")
+  x <- .dropReference(x)
   d <- x$d
   surveys <- x$metadata$surveys
   times <- x$metadata$times
@@ -289,6 +291,7 @@ trajectorySpeeds2D<-function(xy, sites, surveys = NULL, times = NULL) {
 #' @export
 trajectoryAngles<-function(x, all = FALSE, relativeToInitial = FALSE, stats = TRUE, add=TRUE) {
   if(!inherits(x, "trajectories")) stop("'x' should be of class `trajectories`")
+  x <- .dropReference(x)
   
   d <- x$d
   surveys <- x$metadata$surveys
@@ -604,6 +607,7 @@ trajectoryAngles2D<-function(xy,sites,surveys,relativeToInitial=FALSE, betweenSe
 #' @export
 trajectoryDirectionality <- function(x, add=TRUE, nperm = NA) {
   if(!inherits(x, "trajectories")) stop("'x' should be of class `trajectories`")
+  x <- .dropReference(x)
   
   d <- x$d
   surveys <- x$metadata$surveys  
@@ -685,6 +689,7 @@ trajectoryDirectionality <- function(x, add=TRUE, nperm = NA) {
 #' @export
 trajectoryInternalVariation<-function(x, relativeContributions = FALSE) {
   if(!inherits(x, "trajectories")) stop("'x' should be of class `trajectories`")
+  x <- .dropReference(x)
   
   if(inherits(x, "fd.trajectories")) {
     sites <- x$metadata$fdT
@@ -737,6 +742,7 @@ trajectoryInternalVariation<-function(x, relativeContributions = FALSE) {
 #' @export
 trajectoryMetrics <- function(x, add = TRUE) {
   if(!inherits(x, "trajectories")) stop("'x' should be of class `trajectories`")
+  x <- .dropReference(x)
   
   if(inherits(x, "fd.trajectories")) {
     sites <- x$metadata$fdT
@@ -781,6 +787,7 @@ trajectoryMetrics <- function(x, add = TRUE) {
 #' @export
 trajectoryWindowMetrics <- function(x, bandwidth, type = "surveys", add = TRUE) {
   if(!inherits(x, "trajectories")) stop("'x' should be of class `trajectories`")
+  x <- .dropReference(x)
   match.arg(type, c("surveys", "times"))
   if(!is.numeric(bandwidth)) stop("'bandwidth' should be an numeric value")
   if(length(bandwidth)>1) stop("'bandwidth' should be a single number")

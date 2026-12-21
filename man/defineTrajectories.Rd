@@ -5,7 +5,7 @@
 \alias{trajectories}
 \title{Trajectory definition}
 \usage{
-defineTrajectories(d, sites, surveys = NULL, times = NULL)
+defineTrajectories(d, sites, surveys = NULL, times = NULL, reference = NULL)
 }
 \arguments{
 \item{d}{A symmetric \code{\link{matrix}} or an object of class \code{\link{dist}} containing the distance values between pairs of ecological states..}
@@ -15,6 +15,10 @@ defineTrajectories(d, sites, surveys = NULL, times = NULL)
 \item{surveys}{An integer vector indicating the survey corresponding to each ecological state (only necessary when surveys are not in order and \code{times} is not provided).}
 
 \item{times}{A numeric vector indicating survey times.}
+
+\item{reference}{An optional vector (of length equal to the number of rows/columns in \code{d}) identifying isolated reference points (i.e. ecological states not belonging to any trajectory).
+\code{NA} (or empty string) values indicate trajectory states, whereas any other value indicates a reference point and is used as its label (e.g. in \code{\link{trajectoryPCoA}}).
+If \code{NULL} (default), all ecological states are considered part of trajectories.}
 }
 \value{
 An object (list) of class \code{trajectories} with the following elements:
@@ -25,6 +29,7 @@ An object (list) of class \code{trajectories} with the following elements:
 \item{\code{sites}: A character vector indicating the ecological entity corresponding to each ecological state.}
 \item{\code{surveys}: An integer vector indicating the survey corresponding to each ecological state.}
 \item{\code{times}: A numeric vector indicating survey times.}
+\item{\code{reference}: A character vector with labels for reference points and \code{NA} for trajectory states (only if \code{reference} is supplied).}
 }
 }
 }
@@ -35,6 +40,8 @@ Defines data structures for trajectory analysis
 \details{
 If \code{surveys} is not provided, but \code{times} is available, surveys will be taken as the order of times. Otherwise, \code{surveys} will be assumed to be in order for all the occurrences of the same value of \code{sites}.
 If \code{times} is not provided, then it is made equal to \code{surveys}.
+If \code{reference} is supplied, the values of \code{sites}, \code{surveys} and \code{times} corresponding to reference points are ignored and set to \code{NA} in the output metadata.
+Reference points are only used for display (see \code{\link{trajectoryPCoA}}): trajectory analysis and transformation functions remove them from their input (see also \code{\link{subsetTrajectories}}).
 }
 \examples{
 #Description of entities (sites) and surveys
@@ -54,6 +61,15 @@ d <- dist(xy)
 # Defines trajectories
 x <- defineTrajectories(d, entities, surveys)
 x
+
+# Defines trajectories with an additional reference point
+xy_ref <- rbind(xy, c(0.25, 2.5))
+entities_ref <- c(entities, NA)
+surveys_ref <- c(surveys, NA)
+reference <- c(rep(NA, 6), "Ref")
+x_ref <- defineTrajectories(dist(xy_ref), entities_ref, surveys_ref, 
+                            reference = reference)
+x_ref$metadata
 }
 \seealso{
 \code{\link{subsetTrajectories}}

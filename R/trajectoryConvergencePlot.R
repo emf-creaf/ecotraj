@@ -105,6 +105,7 @@ trajectoryConvergencePlot <- function (x,
   widthMult <- 1#this is a multiplication coefficient for the width of the "tau links" it will change to make room to display more links in case "both" is selected
   
   if(inherits(x,"trajectories")){
+    x <- .dropReference(x)
     if (type=="pairwise.asymmetric"){
       ConvTest <- trajectoryConvergence(x,type="pairwise.asymmetric",add=add)
     }else if (type=="pairwise.symmetric"){

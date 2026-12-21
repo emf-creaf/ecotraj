@@ -181,6 +181,7 @@
 segmentDistances<-function(x, distance.type ="directed-segment", add = TRUE) {
   distance.type <- match.arg(distance.type, c("directed-segment", "Hausdorff", "PPA"))
   if(!inherits(x, "trajectories")) stop("'x' should be of class `trajectories`")
+  x <- .dropReference(x)
   
   d <- x$d
   surveys <- x$metadata$surveys
@@ -263,6 +264,7 @@ segmentDistances<-function(x, distance.type ="directed-segment", add = TRUE) {
 #' @export
 trajectoryDistances<-function(x, distance.type="DSPD", symmetrization = "mean" , add = TRUE) {
   if(!inherits(x, "trajectories")) stop("'x' should be of class `trajectories`")
+  x <- .dropReference(x)
   distance.type <- match.arg(distance.type, c("DSPD", "SPD", "Hausdorff", "TSPD"))
   if(!is.null(symmetrization)) symmetrization <- match.arg(symmetrization, c("mean", "min", "max"))
   
@@ -535,6 +537,7 @@ trajectoryDistances<-function(x, distance.type="DSPD", symmetrization = "mean" ,
 #' @export
 trajectoryConvergence<-function(x, type = "pairwise.asymmetric", add = TRUE){
   if(!inherits(x, "trajectories")) stop("'x' should be of class `trajectories`")
+  x <- .dropReference(x)
   type <- match.arg(type, c("pairwise.asymmetric", "pairwise.symmetric", "multiple"))
   d <- x$d
   surveys <- x$metadata$surveys
@@ -637,6 +640,7 @@ trajectoryConvergence<-function(x, type = "pairwise.asymmetric", add = TRUE){
 trajectoryCorrespondence <- function(x, nperm = 999, verbose = FALSE){
   if(!inherits(x,"trajectories"))
     stop ("'x' should be of class 'trajectory'")
+  x <- .dropReference(x)
   if(inherits(x, "fd.trajectories")) {
     sites <- x$metadata$fdT
   } else if(inherits(x, "cycles")) {
@@ -698,6 +702,7 @@ trajectoryCorrespondence <- function(x, nperm = 999, verbose = FALSE){
 #' @export
 trajectoryShifts<-function(x, add = TRUE){
   if(!inherits(x, "trajectories")) stop("'x' should be of class `trajectories`")
+  x <- .dropReference(x)
   d <- x$d
   surveys <- x$metadata$surveys
   times <- x$metadata$times

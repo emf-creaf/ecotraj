@@ -9,7 +9,8 @@ subsetTrajectories(
   site_selection = NULL,
   subtrajectory_selection = NULL,
   survey_selection = NULL,
-  window_selection = NULL
+  window_selection = NULL,
+  drop_reference = TRUE
 )
 }
 \arguments{
@@ -22,6 +23,8 @@ subsetTrajectories(
 \item{survey_selection}{An integer vector indicating the subset of surveys to be included (if NULL, all surveys are included).}
 
 \item{window_selection}{An ordered pair of time values (e.g. \code{c(lower, upper)}) to subset the observations to a time window.}
+
+\item{drop_reference}{A boolean flag to indicate whether reference points (see \code{reference} in \code{\link{defineTrajectories}}) should be dropped (from both \code{metadata} and \code{d}). If \code{FALSE}, reference points are kept irrespective of the other selection criteria.}
 }
 \value{
 An object (list) of class \code{trajectories} (or its children subclasses \code{fd.trajectories} or \code{cycles}), depending on the input.
@@ -32,6 +35,9 @@ Subsets data structures for trajectory analysis
 \details{
 When using function \code{subsetTrajectories} on cycles or fixed-date trajectories then the parameter \code{site_selection} applies to sites
 (hence allows selecting multiple cycles or fixed-date trajectories). Specific cycles or fixed-date trajectories can be selected using \code{trajectory_selection}.
+
+Reference points, if present in \code{x}, are dropped by default, so that the result can be used in trajectory analysis functions.
+Selection criteria (sites, subtrajectories, surveys and time windows) only apply to trajectory states.
 }
 \examples{
 #Description of entities surveys and times
@@ -60,6 +66,14 @@ x_2
 # Extracts window corresponding to observation times 20, 35
 x_3 <- subsetTrajectories(x, window_selection = c(20, 35))
 x_3
+
+# Trajectories with a reference point
+x_ref <- defineTrajectories(dist(rbind(xy, c(0.25, 2.5))), c(entities, NA), 
+                            reference = c(rep(NA, 6), "Ref"))
+# Drops the reference point (default)
+subsetTrajectories(x_ref)
+# Keeps the reference point
+subsetTrajectories(x_ref, "2", drop_reference = FALSE)
 }
 \seealso{
 \code{\link{defineTrajectories}}, \code{\link{trajectoryCyclical}}

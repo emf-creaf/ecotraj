@@ -108,6 +108,7 @@ extractTrajectorySections <- function(x,
                                       namesTS=1:length(Traj))
 {
   if(!inherits(x, "trajectories")) stop("'x' should be of class `trajectories`")
+  x <- .dropReference(x)
   
   d <- x$d
   sites <- x$metadata$sites

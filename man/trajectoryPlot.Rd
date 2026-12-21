@@ -12,6 +12,9 @@ trajectoryPCoA(
   axes = c(1, 2),
   survey.labels = FALSE,
   time.labels = FALSE,
+  ref.pch = 19,
+  ref.col = "black",
+  ref.cex = 1,
   ...
 )
 
@@ -24,19 +27,25 @@ trajectoryPlot(
   axes = c(1, 2),
   survey.labels = FALSE,
   time.labels = FALSE,
+  reference = NULL,
+  ref.pch = 19,
+  ref.col = "black",
+  ref.cex = 1,
   ...
 )
 }
 \arguments{
 \item{x}{An object of class \code{\link{trajectories}}.}
 
-\item{traj.colors}{A vector of colors (one per site). If \code{selection != NULL} the length of the color vector should be equal to the number of sites selected.}
+\item{traj.colors}{A vector of colors (one per trajectory, reference points excluded). If \code{selection != NULL} the length of the color vector should be equal to the number of sites selected.}
 
 \item{axes}{The pair of principal coordinates to be plotted.}
 
 \item{survey.labels}{A boolean flag to indicate whether surveys should be added as text next to arrow endpoints}
 
 \item{time.labels}{A boolean flag to indicate whether times should be added as text next to arrow endpoints}
+
+\item{ref.pch, ref.col, ref.cex}{Symbol, color and size (also used for labels) of reference points.}
 
 \item{...}{Additional parameters for function \code{\link{arrows}}.}
 
@@ -47,6 +56,8 @@ trajectoryPlot(
 \item{surveys}{A vector indicating the survey corresponding to each ecological state (only necessary when surveys are not in order).}
 
 \item{times}{A numeric vector indicating survey times.}
+
+\item{reference}{A vector of length equal to the number of rows in \code{coords}, with \code{NA} values for trajectory states and labels for reference points (see details). If \code{NULL} all rows are considered trajectory states.}
 }
 \value{
 Function \code{trajectoryPCoA} returns the result of calling \code{\link{cmdscale}}.
@@ -59,6 +70,14 @@ Set of plotting functions for Ecological Trajectory Analysis:
 \item{Function \code{trajectoryPCoA} performs principal coordinates analysis (\code{\link{cmdscale}}) and draws trajectories in the ordination scatterplot.}
 \item{Function \code{trajectoryPlot} draws trajectories in a scatter plot corresponding to the input coordinates.}
 }
+
+Both functions can display isolated reference points (e.g. reference states or targets) in addition to trajectories.
+Reference points are drawn as symbols with a text label, and they are not joined by arrows.
+In \code{trajectoryPlot}, reference points are identified using argument \code{reference}, a vector with one value per row of \code{coords}.
+In \code{trajectoryPCoA}, they are identified using column \code{reference} in \code{x$metadata}, which can be created
+using argument \code{reference} in \code{\link{defineTrajectories}} (reference points participate in the PCoA, since they are part of \code{x$d}).
+In both cases, \code{NA} (or empty string) values indicate trajectory states, whereas any other value indicates a reference point and is used as its label.
+Values of \code{sites}, \code{surveys} and \code{times} for reference points are ignored, and colors in \code{traj.colors} refer to trajectories only.
 }
 \examples{
 #Description of sites and surveys
@@ -83,6 +102,20 @@ trajectoryPlot(xy, sites, surveys,
 #Draw trajectories in a PCoA
 trajectoryPCoA(x, 
                traj.colors = c("black","red"), lwd = 2)   
+
+#Add two reference points (NA values indicate trajectory states)
+xy_ref <- rbind(xy, c(0.25, 2.5), c(1, 0))
+sites_ref <- c(sites, NA, NA)
+surveys_ref <- c(surveys, NA, NA)
+reference <- c(rep(NA, 6), "Ref 1", "Ref 2")
+trajectoryPlot(xy_ref, sites_ref, surveys_ref, 
+               traj.colors = c("black","red"), lwd = 2,
+               reference = reference)
+
+x_ref <- defineTrajectories(dist(xy_ref), sites_ref, surveys_ref, 
+                            reference = reference)
+trajectoryPCoA(x_ref, 
+               traj.colors = c("black","red"), lwd = 2)
   
 #Should give the same results if surveys are not in order 
 #(here we switch surveys for site 2)

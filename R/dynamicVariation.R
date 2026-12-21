@@ -64,6 +64,7 @@
 #' @export
 dynamicVariation<-function(x, ...) {
   if(!inherits(x, "trajectories")) stop("'x' should be of class `trajectories`")
+  x <- .dropReference(x)
   if(inherits(x, "fd.trajectories")) {
     sites <- x$metadata$fdT
   } else if(inherits(x, "cycles")) {
@@ -87,6 +88,7 @@ dynamicVariation<-function(x, ...) {
 #' @export
 variationDecomposition<-function(x) {
   if(!inherits(x, "trajectories")) stop("'x' should be of class `trajectories`")
+  x <- .dropReference(x)
   if(!is.synchronous(x)) stop("Trajectories need to be synchronous (all sites need to be surveyed the same times)")
   surveys <- x$metadata$surveys
   if(inherits(x, "fd.trajectories")) {

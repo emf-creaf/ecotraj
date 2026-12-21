@@ -22,7 +22,8 @@ smoothTrajectories(
   x,
   survey_times = NULL,
   kernel_scale = 1,
-  fixed_endpoints = TRUE
+  fixed_endpoints = TRUE,
+  drop_reference = TRUE
 )
 
 centerTrajectories(x, exclude = integer(0))
@@ -31,10 +32,11 @@ averageTrajectories(
   x,
   group = NULL,
   keep_members = FALSE,
-  output_name = "average"
+  output_name = "average",
+  drop_reference = TRUE
 )
 
-interpolateTrajectories(x, times)
+interpolateTrajectories(x, times, drop_reference = TRUE)
 ```
 
 ## Arguments
@@ -61,6 +63,14 @@ interpolateTrajectories(x, times)
 
   A logical flag to force keeping the location of trajectory endpoints
   unmodified
+
+- drop_reference:
+
+  A boolean flag to indicate whether reference points (see `reference`
+  in
+  [`defineTrajectories`](https://emf-creaf.github.io/ecotraj/reference/defineTrajectories.md))
+  should be dropped from the output of `smoothTrajectories`,
+  `averageTrajectories` and `interpolateTrajectories` (see details).
 
 - exclude:
 
@@ -113,6 +123,18 @@ or
 the corresponding transformations are applied to trajectory subsections
 (e.g. cycles) instead of being applied to the whole trajectory.
 
+Reference points (see `reference` in
+[`defineTrajectories`](https://emf-creaf.github.io/ecotraj/reference/defineTrajectories.md))
+do not affect the transformation of trajectory states. Function
+`centerTrajectories` always removes reference points, whereas functions
+`smoothTrajectories`, `averageTrajectories` and
+`interpolateTrajectories` remove them by default but keep them (at the
+end of the output) if `drop_reference = FALSE`. In this case, distances
+between reference points and transformed trajectory states are
+recalculated (transformed states are weighted averages of original
+trajectory states), whereas distances among reference points are not
+modified.
+
 ## References
 
 De Cáceres M, Coll L, Legendre P, Allen RB, Wiser SK, Fortin MJ, Condit
@@ -134,3 +156,47 @@ ID: stat07841.
 Miquel De Cáceres, CREAF
 
 Nicolas Djeghri, UBO
+
+## Examples
+
+``` r
+#Description of sites and surveys
+sites <- c("1","1","1","1","2","2","2","2")
+surveys <- c(1,2,3,4,1,2,3,4)
+
+#Raw data table (plus two reference points)
+xy <- cbind(c(0, 0.2, 0, 0.3, 1, 1.2, 1.1, 1.4),
+            c(0, 1, 2, 3, 0, 1, 2, 3))
+xy_ref <- rbind(xy, c(0.5, 3.5), c(0.5, -0.5))
+
+#Define trajectories with reference points
+x <- defineTrajectories(dist(xy_ref), c(sites, NA, NA), c(surveys, NA, NA),
+                        reference = c(rep(NA, 8), "Ref 1", "Ref 2"))
+
+#Smooth trajectories (reference points are dropped by default)
+x_smooth <- smoothTrajectories(x)
+
+#Smooth trajectories, keeping reference points
+x_smooth_ref <- smoothTrajectories(x, drop_reference = FALSE)
+trajectoryPCoA(x_smooth_ref, traj.colors = c("black", "red"))
+#> Warning: only 8 of the first 9 eigenvalues are > 0
+
+
+#Average trajectory, keeping members and reference points
+x_avg <- averageTrajectories(x, keep_members = TRUE, drop_reference = FALSE)
+trajectoryPCoA(x_avg, traj.colors = c("black", "red", "blue"))
+
+
+#Interpolate trajectories, keeping reference points
+x_int <- interpolateTrajectories(x, times = c(1.5, 2.5, 3.5), drop_reference = FALSE)
+x_int$metadata
+#>   sites surveys times reference
+#> 1     1       1   1.5      <NA>
+#> 2     1       2   2.5      <NA>
+#> 3     1       3   3.5      <NA>
+#> 4     2       1   1.5      <NA>
+#> 5     2       2   2.5      <NA>
+#> 6     2       3   3.5      <NA>
+#> 7  <NA>      NA    NA     Ref 1
+#> 8  <NA>      NA    NA     Ref 2
+```

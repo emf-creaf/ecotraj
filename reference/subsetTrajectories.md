@@ -10,7 +10,8 @@ subsetTrajectories(
   site_selection = NULL,
   subtrajectory_selection = NULL,
   survey_selection = NULL,
-  window_selection = NULL
+  window_selection = NULL,
+  drop_reference = TRUE
 )
 ```
 
@@ -42,6 +43,15 @@ subsetTrajectories(
   An ordered pair of time values (e.g. `c(lower, upper)`) to subset the
   observations to a time window.
 
+- drop_reference:
+
+  A boolean flag to indicate whether reference points (see `reference`
+  in
+  [`defineTrajectories`](https://emf-creaf.github.io/ecotraj/reference/defineTrajectories.md))
+  should be dropped (from both `metadata` and `d`). If `FALSE`,
+  reference points are kept irrespective of the other selection
+  criteria.
+
 ## Value
 
 An object (list) of class `trajectories` (or its children subclasses
@@ -54,6 +64,11 @@ trajectories then the parameter `site_selection` applies to sites (hence
 allows selecting multiple cycles or fixed-date trajectories). Specific
 cycles or fixed-date trajectories can be selected using
 `trajectory_selection`.
+
+Reference points, if present in `x`, are dropped by default, so that the
+result can be used in trajectory analysis functions. Selection criteria
+(sites, subtrajectories, surveys and time windows) only apply to
+trajectory states.
 
 ## See also
 
@@ -133,6 +148,48 @@ x_3
 #> 2     1       3    35
 #> 3     2       2    20
 #> 4     2       3    35
+#> 
+#> attr(,"class")
+#> [1] "trajectories" "list"        
+
+# Trajectories with a reference point
+x_ref <- defineTrajectories(dist(rbind(xy, c(0.25, 2.5))), c(entities, NA), 
+                            reference = c(rep(NA, 6), "Ref"))
+# Drops the reference point (default)
+subsetTrajectories(x_ref)
+#> $d
+#>          1        2        3        4        5
+#> 2 1.000000                                    
+#> 3 2.000000 1.000000                           
+#> 4 0.500000 1.118034 2.061553                  
+#> 5 1.118034 0.500000 1.118034 1.000000         
+#> 6 2.236068 1.414214 1.000000 2.061553 1.118034
+#> 
+#> $metadata
+#>   sites surveys times
+#> 1     1       1     1
+#> 2     1       2     2
+#> 3     1       3     3
+#> 4     2       1     1
+#> 5     2       2     2
+#> 6     2       3     3
+#> 
+#> attr(,"class")
+#> [1] "trajectories" "list"        
+# Keeps the reference point
+subsetTrajectories(x_ref, "2", drop_reference = FALSE)
+#> $d
+#>           1         2         3
+#> 2 1.0000000                    
+#> 3 2.0615528 1.1180340          
+#> 4 2.5124689 1.5206906 0.9013878
+#> 
+#> $metadata
+#>   sites surveys times reference
+#> 1     2       1     1      <NA>
+#> 2     2       2     2      <NA>
+#> 3     2       3     3      <NA>
+#> 4  <NA>      NA    NA       Ref
 #> 
 #> attr(,"class")
 #> [1] "trajectories" "list"        

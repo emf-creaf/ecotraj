@@ -3,8 +3,7 @@
 Relative Trajectory Movement Assessment (RTMA) is a method for testing
 and qualifying of the relative movements of ecological trajectories
 (e.g. "convergence", "parallel" etc., see details) as described in
-Djeghri et al. (in prep). It is implemented in function
-`trajectoryRMA()`.
+Djeghri et al. (2026). It is implemented in function `trajectoryRMA()`.
 
 ## Usage
 
@@ -182,7 +181,7 @@ convergence or divergence group + oriented group) and that `"parallel"`
 and `"antiparallel"` relationships stand on their own, not belonging to
 any groups. In our experience, relationship groups have proven a useful
 conceptual tool to reveal large scale patterns particularly when
-addressing many trajectory relationships (see Djeghri et al. in prep).
+addressing many trajectory relationships (see Djeghri et al. 2026).
 
 LIMITATIONS: RTMA has some limitations, in particular it uses trend
 tests not well suited to study trajectories pairs with changing relative
@@ -190,7 +189,7 @@ movements (e.g. if two trajectories cross each other, they are first
 converging then diverging). We advise users to not only rely on RTMA but
 to also visualize trajectories using function
 [`trajectoryPCoA`](https://emf-creaf.github.io/ecotraj/reference/trajectoryPlot.md)
-for ecological interpretations. See Djeghri et al. (in prep) for more
+for ecological interpretations. See Djeghri et al. (2026) for more
 details. Note also that, because RTMA incorporates a correction for
 multiple testing, it needs somewhat long trajectories to operate
 (minimum number of survey = 6 at alpha = 0.05).

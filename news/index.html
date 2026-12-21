@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">ecotraj</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.3</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.3.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -51,6 +51,15 @@
       <small>Source: <a href="https://github.com/emf-creaf/ecotraj/blob/HEAD/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="1.3.0" id="ecotraj-130">ecotraj 1.3.0<a class="anchor" aria-label="anchor" href="#ecotraj-130"></a></h2>
+<ul><li>Functions trajectoryPlot() and trajectoryPCoA() can display labelled reference points (argument ‘reference’ in trajectoryPlot() and metadata column ‘reference’ in trajectoryPCoA()). Function defineTrajectories() gains argument ‘reference’ to add reference points to metadata (with missing sites, surveys and times).</li>
+<li>Function subsetTrajectories() drops reference points by default (new argument ‘drop_reference’). Trajectory analysis and transformation functions remove reference points from their input.</li>
+<li>New function trajectoryReferenceComparison() to calculate distances and fuzzy memberships (fuzzy C-means) of trajectory states to reference points.</li>
+<li>Functions extractCycles(), extractFixedDateTrajectories() and extractTrajectorySections() gain argument ‘drop_reference’ to keep reference points in their output (e.g. to be used in trajectoryReferenceComparison()).</li>
+<li>Functions cyclePCoA() and fixedDateTrajectoryPCoA() display reference points, if present in their input.</li>
+<li>Functions smoothTrajectories(), averageTrajectories() and interpolateTrajectories() gain argument ‘drop_reference’ to keep reference points in their output (reference points do not affect transformations).</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="1.2.3" id="ecotraj-123">ecotraj 1.2.3<a class="anchor" aria-label="anchor" href="#ecotraj-123"></a></h2>
 <ul><li>New function trajectoryCorrelation() to perform a Mantel test between the state distances of two trajectory objects (uses vegan::mantel()). New function trajectoryWindowCorrelation() to calculate it on moving windows.</li>

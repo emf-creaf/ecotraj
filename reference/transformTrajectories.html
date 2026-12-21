@@ -19,7 +19,7 @@ Function interpolateTrajectories relocates trajectory ecological states to those
 
     <a class="navbar-brand me-2" href="../index.html">ecotraj</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.3</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.3.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -77,7 +77,8 @@ Function interpolateTrajectories relocates trajectory ecological states to those
 <span>  <span class="va">x</span>,</span>
 <span>  survey_times <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  kernel_scale <span class="op">=</span> <span class="fl">1</span>,</span>
-<span>  fixed_endpoints <span class="op">=</span> <span class="cn">TRUE</span></span>
+<span>  fixed_endpoints <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  drop_reference <span class="op">=</span> <span class="cn">TRUE</span></span>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu">centerTrajectories</span><span class="op">(</span><span class="va">x</span>, exclude <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/integer.html" class="external-link">integer</a></span><span class="op">(</span><span class="fl">0</span><span class="op">)</span><span class="op">)</span></span>
@@ -86,10 +87,11 @@ Function interpolateTrajectories relocates trajectory ecological states to those
 <span>  <span class="va">x</span>,</span>
 <span>  group <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  keep_members <span class="op">=</span> <span class="cn">FALSE</span>,</span>
-<span>  output_name <span class="op">=</span> <span class="st">"average"</span></span>
+<span>  output_name <span class="op">=</span> <span class="st">"average"</span>,</span>
+<span>  drop_reference <span class="op">=</span> <span class="cn">TRUE</span></span>
 <span><span class="op">)</span></span>
 <span></span>
-<span><span class="fu">interpolateTrajectories</span><span class="op">(</span><span class="va">x</span>, <span class="va">times</span><span class="op">)</span></span></code></pre></div>
+<span><span class="fu">interpolateTrajectories</span><span class="op">(</span><span class="va">x</span>, <span class="va">times</span>, drop_reference <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -110,6 +112,10 @@ Function interpolateTrajectories relocates trajectory ecological states to those
 
 <dt id="arg-fixed-endpoints">fixed_endpoints<a class="anchor" aria-label="anchor" href="#arg-fixed-endpoints"></a></dt>
 <dd><p>A logical flag to force keeping the location of trajectory endpoints unmodified</p></dd>
+
+
+<dt id="arg-drop-reference">drop_reference<a class="anchor" aria-label="anchor" href="#arg-drop-reference"></a></dt>
+<dd><p>A boolean flag to indicate whether reference points (see <code>reference</code> in <code><a href="defineTrajectories.html">defineTrajectories</a></code>) should be dropped from the output of <code>smoothTrajectories</code>, <code>averageTrajectories</code> and <code>interpolateTrajectories</code> (see details).</p></dd>
 
 
 <dt id="arg-exclude">exclude<a class="anchor" aria-label="anchor" href="#arg-exclude"></a></dt>
@@ -144,6 +150,10 @@ also the number of observations and metadata is likely to be affected.</p>
 Functions <code>centerTrajectories</code> and <code>averageTrajectories</code> perform centering/averaging of trajectories using matrix algebra as explained in Anderson (2017).</p>
 <p>When using transformation functions on objects of class <code><a href="trajectoryCyclical.html">cycles</a></code> or <code><a href="trajectoryCyclical.html">fd.trajectories</a></code>, the corresponding transformations are applied to trajectory subsections (e.g. cycles) instead of
 being applied to the whole trajectory.</p>
+<p>Reference points (see <code>reference</code> in <code><a href="defineTrajectories.html">defineTrajectories</a></code>) do not affect the transformation of trajectory states.
+Function <code>centerTrajectories</code> always removes reference points, whereas functions <code>smoothTrajectories</code>, <code>averageTrajectories</code> and <code>interpolateTrajectories</code>
+remove them by default but keep them (at the end of the output) if <code>drop_reference = FALSE</code>. In this case, distances between reference points and transformed trajectory states are recalculated
+(transformed states are weighted averages of original trajectory states), whereas distances among reference points are not modified.</p>
     </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
@@ -160,6 +170,49 @@ being applied to the whole trajectory.</p>
 <p>Nicolas Djeghri, UBO</p>
     </div>
 
+    <div class="section level2">
+    <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co">#Description of sites and surveys</span></span></span>
+<span class="r-in"><span><span class="va">sites</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"1"</span>,<span class="st">"1"</span>,<span class="st">"1"</span>,<span class="st">"1"</span>,<span class="st">"2"</span>,<span class="st">"2"</span>,<span class="st">"2"</span>,<span class="st">"2"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">surveys</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>,<span class="fl">2</span>,<span class="fl">3</span>,<span class="fl">4</span>,<span class="fl">1</span>,<span class="fl">2</span>,<span class="fl">3</span>,<span class="fl">4</span><span class="op">)</span></span></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co">#Raw data table (plus two reference points)</span></span></span>
+<span class="r-in"><span><span class="va">xy</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">0.2</span>, <span class="fl">0</span>, <span class="fl">0.3</span>, <span class="fl">1</span>, <span class="fl">1.2</span>, <span class="fl">1.1</span>, <span class="fl">1.4</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>            <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">1</span>, <span class="fl">2</span>, <span class="fl">3</span>, <span class="fl">0</span>, <span class="fl">1</span>, <span class="fl">2</span>, <span class="fl">3</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">xy_ref</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span><span class="va">xy</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.5</span>, <span class="fl">3.5</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.5</span>, <span class="op">-</span><span class="fl">0.5</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co">#Define trajectories with reference points</span></span></span>
+<span class="r-in"><span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="defineTrajectories.html">defineTrajectories</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/dist.html" class="external-link">dist</a></span><span class="op">(</span><span class="va">xy_ref</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">sites</span>, <span class="cn">NA</span>, <span class="cn">NA</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">surveys</span>, <span class="cn">NA</span>, <span class="cn">NA</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>                        reference <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="cn">NA</span>, <span class="fl">8</span><span class="op">)</span>, <span class="st">"Ref 1"</span>, <span class="st">"Ref 2"</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co">#Smooth trajectories (reference points are dropped by default)</span></span></span>
+<span class="r-in"><span><span class="va">x_smooth</span> <span class="op">&lt;-</span> <span class="fu">smoothTrajectories</span><span class="op">(</span><span class="va">x</span><span class="op">)</span></span></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co">#Smooth trajectories, keeping reference points</span></span></span>
+<span class="r-in"><span><span class="va">x_smooth_ref</span> <span class="op">&lt;-</span> <span class="fu">smoothTrajectories</span><span class="op">(</span><span class="va">x</span>, drop_reference <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="trajectoryPlot.html">trajectoryPCoA</a></span><span class="op">(</span><span class="va">x_smooth_ref</span>, traj.colors <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"black"</span>, <span class="st">"red"</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>only 8 of the first 9 eigenvalues are &gt; 0</span>
+<span class="r-plt img"><img src="transformTrajectories-1.png" alt="" width="700" height="433"></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co">#Average trajectory, keeping members and reference points</span></span></span>
+<span class="r-in"><span><span class="va">x_avg</span> <span class="op">&lt;-</span> <span class="fu">averageTrajectories</span><span class="op">(</span><span class="va">x</span>, keep_members <span class="op">=</span> <span class="cn">TRUE</span>, drop_reference <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="trajectoryPlot.html">trajectoryPCoA</a></span><span class="op">(</span><span class="va">x_avg</span>, traj.colors <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"black"</span>, <span class="st">"red"</span>, <span class="st">"blue"</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-plt img"><img src="transformTrajectories-2.png" alt="" width="700" height="433"></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co">#Interpolate trajectories, keeping reference points</span></span></span>
+<span class="r-in"><span><span class="va">x_int</span> <span class="op">&lt;-</span> <span class="fu">interpolateTrajectories</span><span class="op">(</span><span class="va">x</span>, times <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1.5</span>, <span class="fl">2.5</span>, <span class="fl">3.5</span><span class="op">)</span>, drop_reference <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">x_int</span><span class="op">$</span><span class="va">metadata</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   sites surveys times reference</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1     1       1   1.5      &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2     1       2   2.5      &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3     1       3   3.5      &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4     2       1   1.5      &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5     2       2   2.5      &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6     2       3   3.5      &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 7  &lt;NA&gt;      NA    NA     Ref 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 8  &lt;NA&gt;      NA    NA     Ref 2</span>
+</code></pre></div>
+    </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside></div>
 

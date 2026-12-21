@@ -24,6 +24,9 @@ cyclePCoA(
   print.init.points = FALSE,
   cex.init.points = 1,
   axes = c(1, 2),
+  ref.pch = 19,
+  ref.col = "black",
+  ref.cex = 1,
   ...
 )
 
@@ -34,6 +37,9 @@ fixedDateTrajectoryPCoA(
   print.names = FALSE,
   add.cyclicalTrajectory = TRUE,
   axes = c(1, 2),
+  ref.pch = 19,
+  ref.col = "black",
+  ref.cex = 1,
   ...
 )
 ```
@@ -85,6 +91,11 @@ fixedDateTrajectoryPCoA(
 
   The pair of principal coordinates to be plotted.
 
+- ref.pch, ref.col, ref.cex:
+
+  Symbol, color and size (also used for labels) of reference points (if
+  any).
+
 - ...:
 
   Additional parameters for function
@@ -108,7 +119,9 @@ fixedDateTrajectoryPCoA(
 ## Value
 
 Functions `cyclePCoA` and `fixedDateTrajectoryPCoA` return the results
-of calling of [`cmdscale`](https://rdrr.io/r/stats/cmdscale.html).
+of calling of [`cmdscale`](https://rdrr.io/r/stats/cmdscale.html) (where
+reference points, if any, are the last rows of the ordination
+coordinates).
 
 ## Details
 
@@ -123,6 +136,15 @@ ecological states as much as possible). In case of centered cycles, the
 influence of these ecological states will grow as they will not
 correspond to duplications anymore. In case of centered cycles, the
 intended use is to set the parameter `centered` to `TRUE`.
+
+If cycles or fixed-date trajectories include reference points (i.e. if
+they were obtained using `drop_reference = FALSE` in
+[`extractCycles`](https://emf-creaf.github.io/ecotraj/reference/trajectoryCyclical.md)
+or
+[`extractFixedDateTrajectories`](https://emf-creaf.github.io/ecotraj/reference/trajectoryCyclical.md)),
+reference points are included in the PCoA and displayed as symbols with
+their labels (see also
+[`trajectoryPCoA`](https://emf-creaf.github.io/ecotraj/reference/trajectoryPlot.md)).
 
 ## References
 
@@ -187,6 +209,23 @@ fixedDateTrajectoryPCoA(fdTrajToy)
 #After centering of cycles, set  parameter centered to TRUE in cyclePCoA():
 cent_cyclesToy <- centerTrajectories(cyclesToy)
 cyclePCoA(cent_cyclesToy, centered = TRUE)
+
+
+#Cyclical trajectory with two reference points
+cyclicalTrajToyRef <- defineTrajectories(d = dist(rbind(matToy, c(0, 1), c(1.5, -1))),
+                                         sites = c(sitesToy, NA, NA),
+                                         times = c(timesToy, NA, NA),
+                                         reference = c(rep(NA, length(timesToy)), "Ref A", "Ref B"))
+
+#Reference points are displayed if they are kept when extracting cycles
+#or fixed date trajectories:
+cyclePCoA(extractCycles(x = cyclicalTrajToyRef,
+                        cycleDuration = cycleDurationToy,
+                        drop_reference = FALSE))
+
+fixedDateTrajectoryPCoA(extractFixedDateTrajectories(x = cyclicalTrajToyRef,
+                                                     cycleDuration = cycleDurationToy,
+                                                     drop_reference = FALSE))
 
 
 ```

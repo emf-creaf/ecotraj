@@ -23,7 +23,7 @@ Providing new metrics relevant to cycles complementing other ETA functions.
 
     <a class="navbar-brand me-2" href="../index.html">ecotraj</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.3</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.3.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -84,7 +84,8 @@ CETA operates by subdividing cyclical trajectories into two types of sub-traject
 <span>  dates <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  startdate <span class="op">=</span> <span class="cn">NA</span>,</span>
 <span>  externalBoundary <span class="op">=</span> <span class="st">"end"</span>,</span>
-<span>  minEcolStates <span class="op">=</span> <span class="fl">3</span></span>
+<span>  minEcolStates <span class="op">=</span> <span class="fl">3</span>,</span>
+<span>  drop_reference <span class="op">=</span> <span class="cn">TRUE</span></span>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu">extractFixedDateTrajectories</span><span class="op">(</span></span>
@@ -93,7 +94,8 @@ CETA operates by subdividing cyclical trajectories into two types of sub-traject
 <span>  dates <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  fixedDate <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  namesFixedDate <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  minEcolStates <span class="op">=</span> <span class="fl">2</span></span>
+<span>  minEcolStates <span class="op">=</span> <span class="fl">2</span>,</span>
+<span>  drop_reference <span class="op">=</span> <span class="cn">TRUE</span></span>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu">cycleConvexity</span><span class="op">(</span></span>
@@ -154,6 +156,10 @@ CETA operates by subdividing cyclical trajectories into two types of sub-traject
 
 <dt id="arg-minecolstates">minEcolStates<a class="anchor" aria-label="anchor" href="#arg-minecolstates"></a></dt>
 <dd><p>An optional integer indicating the minimum number of ecological states to return a fixed-date trajectory. Fixed-date trajectories comprising less ecological states than minEcolStates are discarded and do not appear in the output of the function. Defaults to 2.</p></dd>
+
+
+<dt id="arg-drop-reference">drop_reference<a class="anchor" aria-label="anchor" href="#arg-drop-reference"></a></dt>
+<dd><p>A boolean flag to indicate whether reference points (see <code>reference</code> in <code><a href="defineTrajectories.html">defineTrajectories</a></code>) should be dropped from the output of <code>extractCycles</code> and <code>extractFixedDateTrajectories</code>. If <code>FALSE</code>, reference points are kept at the end of the output (with missing values in all metadata columns except <code>reference</code>), so that they can be used in <code><a href="trajectoryReferenceComparison.html">trajectoryReferenceComparison</a></code>. Other functions drop reference points from their input.</p></dd>
 
 
 <dt id="arg-fixeddate">fixedDate<a class="anchor" aria-label="anchor" href="#arg-fixeddate"></a></dt>

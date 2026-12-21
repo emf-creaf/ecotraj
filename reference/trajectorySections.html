@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">ecotraj</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.3</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.3.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -65,7 +65,8 @@
 <span>  <span class="va">tend</span>,</span>
 <span>  <span class="va">BCstart</span>,</span>
 <span>  <span class="va">BCend</span>,</span>
-<span>  namesTS <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">Traj</span><span class="op">)</span></span>
+<span>  namesTS <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">Traj</span><span class="op">)</span>,</span>
+<span>  drop_reference <span class="op">=</span> <span class="cn">TRUE</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -99,6 +100,10 @@
 
 <dt id="arg-namests">namesTS<a class="anchor" aria-label="anchor" href="#arg-namests"></a></dt>
 <dd><p>An optional vector giving a name for each of the desired trajectory sections (by default trajectory sections are simply numbered).</p></dd>
+
+
+<dt id="arg-drop-reference">drop_reference<a class="anchor" aria-label="anchor" href="#arg-drop-reference"></a></dt>
+<dd><p>A boolean flag to indicate whether reference points (see <code>reference</code> in <code><a href="defineTrajectories.html">defineTrajectories</a></code>) should be dropped. If <code>FALSE</code>, reference points are kept in the output (with missing values in <code>sections</code>, <code>surveys</code>, <code>times</code> and <code>internal</code>), and distances from interpolated ecological states to reference points are also calculated.</p></dd>
 
 </dl></div>
     <div class="section level2">

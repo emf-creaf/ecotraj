@@ -86,6 +86,7 @@ framework:
 | [`trajectoryCorrelation()`](https://emf-creaf.github.io/ecotraj/reference/trajectoryCorrelation.md) | Mantel correlation between the state distance matrices of two trajectory objects. |
 | [`trajectoryWindowCorrelation()`](https://emf-creaf.github.io/ecotraj/reference/trajectoryCorrelation.md) | Mantel correlation between the state distance matrices of two trajectory objects, calculated on moving windows. |
 | [`trajectoryRMA()`](https://emf-creaf.github.io/ecotraj/reference/trajectoryRMA.md) | Tests and qualifies the relative movements of ecological trajectories. |
+| [`trajectoryReferenceComparison()`](https://emf-creaf.github.io/ecotraj/reference/trajectoryReferenceComparison.md) | Calculates distances and fuzzy memberships of trajectory states to reference points. |
 | [`trajectoryInternalVariation()`](https://emf-creaf.github.io/ecotraj/reference/trajectoryMetrics.md) | Assesses the internal variability within each trajectory. |
 | [`trajectoryDistances()`](https://emf-creaf.github.io/ecotraj/reference/trajectoryComparison.md) | Estimates distances between pairs of ecosystem trajectories. |
 | [`trajectoryShifts()`](https://emf-creaf.github.io/ecotraj/reference/trajectoryComparison.md) | Calculates trajectory shifts (i.e. advances and delays) between trajectories assumed to follow a similar path but with different speeds or time lags. |

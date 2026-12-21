@@ -14,7 +14,8 @@ extractTrajectorySections(
   tend,
   BCstart,
   BCend,
-  namesTS = 1:length(Traj)
+  namesTS = 1:length(Traj),
+  drop_reference = TRUE
 )
 ```
 
@@ -58,6 +59,16 @@ extractTrajectorySections(
 
   An optional vector giving a name for each of the desired trajectory
   sections (by default trajectory sections are simply numbered).
+
+- drop_reference:
+
+  A boolean flag to indicate whether reference points (see `reference`
+  in
+  [`defineTrajectories`](https://emf-creaf.github.io/ecotraj/reference/defineTrajectories.md))
+  should be dropped. If `FALSE`, reference points are kept in the output
+  (with missing values in `sections`, `surveys`, `times` and
+  `internal`), and distances from interpolated ecological states to
+  reference points are also calculated.
 
 ## Value
 

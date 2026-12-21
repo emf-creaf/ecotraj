@@ -11,6 +11,9 @@ trajectoryPCoA(
   axes = c(1, 2),
   survey.labels = FALSE,
   time.labels = FALSE,
+  ref.pch = 19,
+  ref.col = "black",
+  ref.cex = 1,
   ...
 )
 
@@ -23,6 +26,10 @@ trajectoryPlot(
   axes = c(1, 2),
   survey.labels = FALSE,
   time.labels = FALSE,
+  reference = NULL,
+  ref.pch = 19,
+  ref.col = "black",
+  ref.cex = 1,
   ...
 )
 ```
@@ -36,8 +43,9 @@ trajectoryPlot(
 
 - traj.colors:
 
-  A vector of colors (one per site). If `selection != NULL` the length
-  of the color vector should be equal to the number of sites selected.
+  A vector of colors (one per trajectory, reference points excluded). If
+  `selection != NULL` the length of the color vector should be equal to
+  the number of sites selected.
 
 - axes:
 
@@ -52,6 +60,10 @@ trajectoryPlot(
 
   A boolean flag to indicate whether times should be added as text next
   to arrow endpoints
+
+- ref.pch, ref.col, ref.cex:
+
+  Symbol, color and size (also used for labels) of reference points.
 
 - ...:
 
@@ -76,6 +88,12 @@ trajectoryPlot(
 
   A numeric vector indicating survey times.
 
+- reference:
+
+  A vector of length equal to the number of rows in `coords`, with `NA`
+  values for trajectory states and labels for reference points (see
+  details). If `NULL` all rows are considered trajectory states.
+
 ## Value
 
 Function `trajectoryPCoA` returns the result of calling
@@ -89,6 +107,21 @@ Function `trajectoryPCoA` returns the result of calling
 
 - Function `trajectoryPlot` draws trajectories in a scatter plot
   corresponding to the input coordinates.
+
+Both functions can display isolated reference points (e.g. reference
+states or targets) in addition to trajectories. Reference points are
+drawn as symbols with a text label, and they are not joined by arrows.
+In `trajectoryPlot`, reference points are identified using argument
+`reference`, a vector with one value per row of `coords`. In
+`trajectoryPCoA`, they are identified using column `reference` in
+`x$metadata`, which can be created using argument `reference` in
+[`defineTrajectories`](https://emf-creaf.github.io/ecotraj/reference/defineTrajectories.md)
+(reference points participate in the PCoA, since they are part of
+`x$d`). In both cases, `NA` (or empty string) values indicate trajectory
+states, whereas any other value indicates a reference point and is used
+as its label. Values of `sites`, `surveys` and `times` for reference
+points are ignored, and colors in `traj.colors` refer to trajectories
+only.
 
 ## References
 
@@ -136,6 +169,22 @@ trajectoryPlot(xy, sites, surveys,
 #Draw trajectories in a PCoA
 trajectoryPCoA(x, 
                traj.colors = c("black","red"), lwd = 2)   
+
+
+#Add two reference points (NA values indicate trajectory states)
+xy_ref <- rbind(xy, c(0.25, 2.5), c(1, 0))
+sites_ref <- c(sites, NA, NA)
+surveys_ref <- c(surveys, NA, NA)
+reference <- c(rep(NA, 6), "Ref 1", "Ref 2")
+trajectoryPlot(xy_ref, sites_ref, surveys_ref, 
+               traj.colors = c("black","red"), lwd = 2,
+               reference = reference)
+
+
+x_ref <- defineTrajectories(dist(xy_ref), sites_ref, surveys_ref, 
+                            reference = reference)
+trajectoryPCoA(x_ref, 
+               traj.colors = c("black","red"), lwd = 2)
 
   
 #Should give the same results if surveys are not in order 

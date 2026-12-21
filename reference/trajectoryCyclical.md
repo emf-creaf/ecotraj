@@ -36,7 +36,8 @@ extractCycles(
   dates = NULL,
   startdate = NA,
   externalBoundary = "end",
-  minEcolStates = 3
+  minEcolStates = 3,
+  drop_reference = TRUE
 )
 
 extractFixedDateTrajectories(
@@ -45,7 +46,8 @@ extractFixedDateTrajectories(
   dates = NULL,
   fixedDate = NULL,
   namesFixedDate = NULL,
-  minEcolStates = 2
+  minEcolStates = 2,
+  drop_reference = TRUE
 )
 
 cycleConvexity(
@@ -116,6 +118,18 @@ cycleMetrics(
   to return a fixed-date trajectory. Fixed-date trajectories comprising
   less ecological states than minEcolStates are discarded and do not
   appear in the output of the function. Defaults to 2.
+
+- drop_reference:
+
+  A boolean flag to indicate whether reference points (see `reference`
+  in
+  [`defineTrajectories`](https://emf-creaf.github.io/ecotraj/reference/defineTrajectories.md))
+  should be dropped from the output of `extractCycles` and
+  `extractFixedDateTrajectories`. If `FALSE`, reference points are kept
+  at the end of the output (with missing values in all metadata columns
+  except `reference`), so that they can be used in
+  [`trajectoryReferenceComparison`](https://emf-creaf.github.io/ecotraj/reference/trajectoryReferenceComparison.md).
+  Other functions drop reference points from their input.
 
 - fixedDate:
 

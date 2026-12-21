@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">ecotraj</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.3</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.3.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -64,6 +64,9 @@
 <span>  axes <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">2</span><span class="op">)</span>,</span>
 <span>  survey.labels <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  time.labels <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  ref.pch <span class="op">=</span> <span class="fl">19</span>,</span>
+<span>  ref.col <span class="op">=</span> <span class="st">"black"</span>,</span>
+<span>  ref.cex <span class="op">=</span> <span class="fl">1</span>,</span>
 <span>  <span class="va">...</span></span>
 <span><span class="op">)</span></span>
 <span></span>
@@ -76,6 +79,10 @@
 <span>  axes <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">2</span><span class="op">)</span>,</span>
 <span>  survey.labels <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  time.labels <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  reference <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  ref.pch <span class="op">=</span> <span class="fl">19</span>,</span>
+<span>  ref.col <span class="op">=</span> <span class="st">"black"</span>,</span>
+<span>  ref.cex <span class="op">=</span> <span class="fl">1</span>,</span>
 <span>  <span class="va">...</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
@@ -89,7 +96,7 @@
 
 
 <dt id="arg-traj-colors">traj.colors<a class="anchor" aria-label="anchor" href="#arg-traj-colors"></a></dt>
-<dd><p>A vector of colors (one per site). If <code>selection != NULL</code> the length of the color vector should be equal to the number of sites selected.</p></dd>
+<dd><p>A vector of colors (one per trajectory, reference points excluded). If <code>selection != NULL</code> the length of the color vector should be equal to the number of sites selected.</p></dd>
 
 
 <dt id="arg-axes">axes<a class="anchor" aria-label="anchor" href="#arg-axes"></a></dt>
@@ -102,6 +109,10 @@
 
 <dt id="arg-time-labels">time.labels<a class="anchor" aria-label="anchor" href="#arg-time-labels"></a></dt>
 <dd><p>A boolean flag to indicate whether times should be added as text next to arrow endpoints</p></dd>
+
+
+<dt id="arg-ref-pch-ref-col-ref-cex">ref.pch, ref.col, ref.cex<a class="anchor" aria-label="anchor" href="#arg-ref-pch-ref-col-ref-cex"></a></dt>
+<dd><p>Symbol, color and size (also used for labels) of reference points.</p></dd>
 
 
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
@@ -123,6 +134,10 @@
 <dt id="arg-times">times<a class="anchor" aria-label="anchor" href="#arg-times"></a></dt>
 <dd><p>A numeric vector indicating survey times.</p></dd>
 
+
+<dt id="arg-reference">reference<a class="anchor" aria-label="anchor" href="#arg-reference"></a></dt>
+<dd><p>A vector of length equal to the number of rows in <code>coords</code>, with <code>NA</code> values for trajectory states and labels for reference points (see details). If <code>NULL</code> all rows are considered trajectory states.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
@@ -133,7 +148,14 @@
 
 <ul><li><p>Function <code>trajectoryPCoA</code> performs principal coordinates analysis (<code><a href="https://rdrr.io/r/stats/cmdscale.html" class="external-link">cmdscale</a></code>) and draws trajectories in the ordination scatterplot.</p></li>
 <li><p>Function <code>trajectoryPlot</code> draws trajectories in a scatter plot corresponding to the input coordinates.</p></li>
-</ul></div>
+</ul><p>Both functions can display isolated reference points (e.g. reference states or targets) in addition to trajectories.
+Reference points are drawn as symbols with a text label, and they are not joined by arrows.
+In <code>trajectoryPlot</code>, reference points are identified using argument <code>reference</code>, a vector with one value per row of <code>coords</code>.
+In <code>trajectoryPCoA</code>, they are identified using column <code>reference</code> in <code>x$metadata</code>, which can be created
+using argument <code>reference</code> in <code><a href="defineTrajectories.html">defineTrajectories</a></code> (reference points participate in the PCoA, since they are part of <code>x$d</code>).
+In both cases, <code>NA</code> (or empty string) values indicate trajectory states, whereas any other value indicates a reference point and is used as its label.
+Values of <code>sites</code>, <code>surveys</code> and <code>times</code> for reference points are ignored, and colors in <code>traj.colors</code> refer to trajectories only.</p>
+    </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
     <p>De Cáceres M, Coll L, Legendre P, Allen RB, Wiser SK, Fortin MJ, Condit R &amp; Hubbell S. (2019). Trajectory analysis in community ecology. Ecological Monographs 89, e01350.</p>
@@ -174,6 +196,22 @@
 <span class="r-in"><span><span class="fu">trajectoryPCoA</span><span class="op">(</span><span class="va">x</span>, </span></span>
 <span class="r-in"><span>               traj.colors <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"black"</span>,<span class="st">"red"</span><span class="op">)</span>, lwd <span class="op">=</span> <span class="fl">2</span><span class="op">)</span>   </span></span>
 <span class="r-plt img"><img src="trajectoryPlot-2.png" alt="" width="700" height="433"></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co">#Add two reference points (NA values indicate trajectory states)</span></span></span>
+<span class="r-in"><span><span class="va">xy_ref</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span><span class="va">xy</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.25</span>, <span class="fl">2.5</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">0</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">sites_ref</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">sites</span>, <span class="cn">NA</span>, <span class="cn">NA</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">surveys_ref</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">surveys</span>, <span class="cn">NA</span>, <span class="cn">NA</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">reference</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="cn">NA</span>, <span class="fl">6</span><span class="op">)</span>, <span class="st">"Ref 1"</span>, <span class="st">"Ref 2"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">trajectoryPlot</span><span class="op">(</span><span class="va">xy_ref</span>, <span class="va">sites_ref</span>, <span class="va">surveys_ref</span>, </span></span>
+<span class="r-in"><span>               traj.colors <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"black"</span>,<span class="st">"red"</span><span class="op">)</span>, lwd <span class="op">=</span> <span class="fl">2</span>,</span></span>
+<span class="r-in"><span>               reference <span class="op">=</span> <span class="va">reference</span><span class="op">)</span></span></span>
+<span class="r-plt img"><img src="trajectoryPlot-3.png" alt="" width="700" height="433"></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="va">x_ref</span> <span class="op">&lt;-</span> <span class="fu"><a href="defineTrajectories.html">defineTrajectories</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/dist.html" class="external-link">dist</a></span><span class="op">(</span><span class="va">xy_ref</span><span class="op">)</span>, <span class="va">sites_ref</span>, <span class="va">surveys_ref</span>, </span></span>
+<span class="r-in"><span>                            reference <span class="op">=</span> <span class="va">reference</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">trajectoryPCoA</span><span class="op">(</span><span class="va">x_ref</span>, </span></span>
+<span class="r-in"><span>               traj.colors <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"black"</span>,<span class="st">"red"</span><span class="op">)</span>, lwd <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span></span>
+<span class="r-plt img"><img src="trajectoryPlot-4.png" alt="" width="700" height="433"></span>
 <span class="r-in"><span>  </span></span>
 <span class="r-in"><span><span class="co">#Should give the same results if surveys are not in order </span></span></span>
 <span class="r-in"><span><span class="co">#(here we switch surveys for site 2)</span></span></span>
@@ -185,12 +223,12 @@
 <span class="r-in"><span>  </span></span>
 <span class="r-in"><span><span class="fu">trajectoryPlot</span><span class="op">(</span><span class="va">xy</span>, <span class="va">sites</span>, <span class="va">surveys</span>, </span></span>
 <span class="r-in"><span>               traj.colors <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"black"</span>,<span class="st">"red"</span><span class="op">)</span>, lwd <span class="op">=</span> <span class="fl">2</span><span class="op">)</span>   </span></span>
-<span class="r-plt img"><img src="trajectoryPlot-3.png" alt="" width="700" height="433"></span>
+<span class="r-plt img"><img src="trajectoryPlot-5.png" alt="" width="700" height="433"></span>
 <span class="r-in"><span> </span></span>
 <span class="r-in"><span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="defineTrajectories.html">defineTrajectories</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/dist.html" class="external-link">dist</a></span><span class="op">(</span><span class="va">xy</span><span class="op">)</span>, <span class="va">sites</span>, <span class="va">surveys</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu">trajectoryPCoA</span><span class="op">(</span><span class="va">x</span>, </span></span>
 <span class="r-in"><span>               traj.colors <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"black"</span>,<span class="st">"red"</span><span class="op">)</span>, lwd <span class="op">=</span> <span class="fl">2</span><span class="op">)</span>   </span></span>
-<span class="r-plt img"><img src="trajectoryPlot-4.png" alt="" width="700" height="433"></span>
+<span class="r-plt img"><img src="trajectoryPlot-6.png" alt="" width="700" height="433"></span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

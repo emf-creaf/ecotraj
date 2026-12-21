@@ -77,6 +77,8 @@ Set of functions to compare trajectories
 - [`trajectoryCorrelation()`](https://emf-creaf.github.io/ecotraj/reference/trajectoryCorrelation.md)
   [`trajectoryWindowCorrelation()`](https://emf-creaf.github.io/ecotraj/reference/trajectoryCorrelation.md)
   : Trajectory Mantel correlation
+- [`trajectoryReferenceComparison()`](https://emf-creaf.github.io/ecotraj/reference/trajectoryReferenceComparison.md)
+  : Comparison of trajectory states to reference points
 - [`dynamicVariation()`](https://emf-creaf.github.io/ecotraj/reference/dynamicVariation.md)
   [`variationDecomposition()`](https://emf-creaf.github.io/ecotraj/reference/dynamicVariation.md)
   : Dynamic variation and variation decomposition

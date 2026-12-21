@@ -226,7 +226,7 @@ provides options for plotting convergence/divergence between
 trajectories.
 
 Function `trajectoryCorrespondence` is used to study the dynamic
-correspondence between pairs of trajectories (Djeghri et al. in prep)
+correspondence between pairs of trajectories (Djeghri et al. 2026)
 sensitive to trajectory shape and direction of movement. The function
 performs a permutation test with a positive test statistic indicative of
 similar movement direction whereas a negative test statistic indicates
@@ -252,8 +252,9 @@ De Cáceres M, Coll L, Legendre P, Allen RB, Wiser SK, Fortin MJ, Condit
 R & Hubbell S. (2019). Trajectory analysis in community ecology.
 Ecological Monographs 89, e01350.
 
-Djeghri et al. (in preparation) Uncovering the relative movements of
-ecological trajectories.
+Djeghri N, Gauthier O, Sturbois A, Meiners SJ, Allen R, De Cáceres M
+(2026) Uncovering the relative movements of ecological trajectories.
+Peer Community Journal 6: e54 (https://doi.org/10.24072/pcjournal.736).
 
 ## See also
 

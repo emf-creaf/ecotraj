@@ -99,20 +99,26 @@
 #' @param BCstart A vector of start boundary conditions (either \code{"internal"} or \code{"external"}) for each of the desired trajectory sections (see details).
 #' @param BCend A vector of end boundary conditions (either \code{"internal"} or \code{"external"}) for each of the desired trajectory sections (see details). 
 #' @param namesTS An optional vector giving a name for each of the desired trajectory sections (by default trajectory sections are simply numbered). 
+#' @param drop_reference A boolean flag to indicate whether reference points (see \code{reference} in \code{\link{defineTrajectories}}) should be dropped. If \code{FALSE}, reference points are kept in the output (with missing values in \code{sections}, \code{surveys}, \code{times} and \code{internal}), and distances from interpolated ecological states to reference points are also calculated.
 #' 
 #' @export
 #' @keywords internal
 extractTrajectorySections <- function(x,
                                       Traj,
                                       tstart,tend,BCstart,BCend,
-                                      namesTS=1:length(Traj))
+                                      namesTS=1:length(Traj),
+                                      drop_reference = TRUE)
 {
   if(!inherits(x, "trajectories")) stop("'x' should be of class `trajectories`")
-  x <- .dropReference(x)
+  if(drop_reference) x <- .dropReference(x)
   
   d <- x$d
   sites <- x$metadata$sites
   times <- x$metadata$times
+  reference <- x$metadata$reference
+  #reference points (if kept) are not part of any section, but are appended at the end
+  refsel <- integer(0)
+  if(!is.null(reference)) refsel <- which(!is.na(reference))
   
   if (nrow(as.matrix(d))!=length(sites)|length(sites)!=length(times))
     stop("The lengths of sites and times must corespond to the dimension of d")
@@ -217,13 +223,20 @@ extractTrajectorySections <- function(x,
   }
   
   #Filling TS
-  TS$d <- as.dist(dTS[selec,selec])
+  TS$d <- as.dist(dTS[c(selec, refsel),c(selec, refsel)])
   TS$metadata <- data.frame(sites,sections,surveys,times,internal)
+  if (length(refsel)>0){
+    nref <- length(refsel)
+    TS$metadata <- rbind(TS$metadata,
+                         data.frame(sites = rep(NA, nref), sections = rep(NA, nref), surveys = rep(NA, nref),
+                                    times = rep(NA, nref), internal = rep(NA, nref)))
+    TS$metadata$reference <- c(rep(NA, length(selec)), reference[refsel])
+  }
   
   #adding interpolation information if appropriate
   if (sum(interpolated)>0){
     #interpolated <- interpolated[selec]
-    intCoef <- intCoef[selec]
+    intCoef <- c(intCoef[selec], rep(NA, length(refsel)))
     TS$interpolationInfo <- intCoef
   }
   class(TS) <- c("sections","trajectories", "list")

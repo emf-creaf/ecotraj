@@ -16,6 +16,9 @@ cyclePCoA(
   print.init.points = FALSE,
   cex.init.points = 1,
   axes = c(1, 2),
+  ref.pch = 19,
+  ref.col = "black",
+  ref.cex = 1,
   ...
 )
 
@@ -26,6 +29,9 @@ fixedDateTrajectoryPCoA(
   print.names = FALSE,
   add.cyclicalTrajectory = TRUE,
   axes = c(1, 2),
+  ref.pch = 19,
+  ref.col = "black",
+  ref.cex = 1,
   ...
 )
 }
@@ -46,6 +52,8 @@ fixedDateTrajectoryPCoA(
 
 \item{axes}{The pair of principal coordinates to be plotted.}
 
+\item{ref.pch, ref.col, ref.cex}{Symbol, color and size (also used for labels) of reference points (if any).}
+
 \item{...}{Additional parameters for function \code{\link{arrows}}.}
 
 \item{fixedDates.colors}{The colors applied to the different fixed dates trajectories. Defaults to a simple RGB circular color palette.}
@@ -55,7 +63,7 @@ fixedDateTrajectoryPCoA(
 \item{add.cyclicalTrajectory}{A boolean flag to indicate whether the original cyclical trajectory should also be drawn as background.}
 }
 \value{
-Functions \code{cyclePCoA} and \code{fixedDateTrajectoryPCoA} return the results of calling of \code{\link{cmdscale}}.
+Functions \code{cyclePCoA} and \code{fixedDateTrajectoryPCoA} return the results of calling of \code{\link{cmdscale}} (where reference points, if any, are the last rows of the ordination coordinates).
 }
 \description{
 Plotting functions to display cycles and fixed-date trajectories in Cyclical Ecological Trajectory Analysis:
@@ -68,6 +76,9 @@ Plotting functions to display cycles and fixed-date trajectories in Cyclical Eco
 The functions \code{cyclePCoA} and \code{fixedDateTrajectoryPCoA} give adapted graphical representation of cycles and fixed-date trajectories using principal coordinate analysis (PCoA, see \code{\link{cmdscale}}).
 Function \code{cyclePCoA} handles external and potential interpolated ecological states so that they are correctly taken in account in PCoA (i.e. avoiding duplication, and reducing the influence of interpolated ecological states as much as possible). In case of centered cycles, the influence of these ecological states will grow as they will not correspond to duplications anymore.
 In case of centered cycles, the intended use is to set the parameter \code{centered} to \code{TRUE}.
+
+If cycles or fixed-date trajectories include reference points (i.e. if they were obtained using \code{drop_reference = FALSE} in \code{\link{extractCycles}} or \code{\link{extractFixedDateTrajectories}}),
+reference points are included in the PCoA and displayed as symbols with their labels (see also \code{\link{trajectoryPCoA}}).
 }
 \examples{
 #First build a toy dataset with:
@@ -109,6 +120,21 @@ fixedDateTrajectoryPCoA(fdTrajToy)
 #After centering of cycles, set  parameter centered to TRUE in cyclePCoA():
 cent_cyclesToy <- centerTrajectories(cyclesToy)
 cyclePCoA(cent_cyclesToy, centered = TRUE)
+
+#Cyclical trajectory with two reference points
+cyclicalTrajToyRef <- defineTrajectories(d = dist(rbind(matToy, c(0, 1), c(1.5, -1))),
+                                         sites = c(sitesToy, NA, NA),
+                                         times = c(timesToy, NA, NA),
+                                         reference = c(rep(NA, length(timesToy)), "Ref A", "Ref B"))
+
+#Reference points are displayed if they are kept when extracting cycles
+#or fixed date trajectories:
+cyclePCoA(extractCycles(x = cyclicalTrajToyRef,
+                        cycleDuration = cycleDurationToy,
+                        drop_reference = FALSE))
+fixedDateTrajectoryPCoA(extractFixedDateTrajectories(x = cyclicalTrajToyRef,
+                                                     cycleDuration = cycleDurationToy,
+                                                     drop_reference = FALSE))
 
 
 }

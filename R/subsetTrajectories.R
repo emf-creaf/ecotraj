@@ -125,7 +125,30 @@ subsetTrajectories<-function(x, site_selection = NULL, subtrajectory_selection =
 # Removes reference points (if any) from an object of class 'trajectories'
 .dropReference <- function(x) {
   if(inherits(x, "trajectories") && !is.null(x$metadata$reference)) {
+    isref <- !is.na(x$metadata$reference)
+    interpolationInfo <- x$interpolationInfo
     x <- subsetTrajectories(x, drop_reference = TRUE)
+    if(!is.null(interpolationInfo)) x$interpolationInfo <- interpolationInfo[!isref]
   }
   return(x)
+}
+
+# Removes values corresponding to reference points (if any) from a vector 'v' 
+# with one value per ecological state of 'x' (vectors of other lengths are returned unchanged)
+.dropReferenceValues <- function(x, v) {
+  if(!is.null(v) && inherits(x, "trajectories") && !is.null(x$metadata$reference) && 
+     length(v)==nrow(x$metadata)) {
+    v <- v[is.na(x$metadata$reference)]
+  }
+  return(v)
+}
+
+# Indices of trajectory states ('traj') and reference points ('ref'), and reference labels
+.referenceIndices <- function(x) {
+  reference <- x$metadata$reference
+  if(is.null(reference)) {
+    return(list(traj = seq_len(nrow(x$metadata)), ref = integer(0), labels = character(0)))
+  }
+  ref <- which(!is.na(reference))
+  return(list(traj = which(is.na(reference)), ref = ref, labels = reference[ref]))
 }

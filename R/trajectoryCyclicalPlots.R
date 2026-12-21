@@ -14,9 +14,12 @@
 #' Function \code{cyclePCoA} handles external and potential interpolated ecological states so that they are correctly taken in account in PCoA (i.e. avoiding duplication, and reducing the influence of interpolated ecological states as much as possible). In case of centered cycles, the influence of these ecological states will grow as they will not correspond to duplications anymore.
 #' In case of centered cycles, the intended use is to set the parameter \code{centered} to \code{TRUE}.  
 #' 
+#' If cycles or fixed-date trajectories include reference points (i.e. if they were obtained using \code{drop_reference = FALSE} in \code{\link{extractCycles}} or \code{\link{extractFixedDateTrajectories}}), 
+#' reference points are included in the PCoA and displayed as symbols with their labels (see also \code{\link{trajectoryPCoA}}).
+#' 
 #' 
 #' @return 
-#' Functions \code{cyclePCoA} and \code{fixedDateTrajectoryPCoA} return the results of calling of \code{\link{cmdscale}}.
+#' Functions \code{cyclePCoA} and \code{fixedDateTrajectoryPCoA} return the results of calling of \code{\link{cmdscale}} (where reference points, if any, are the last rows of the ordination coordinates).
 #' 
 #' @author Nicolas Djeghri, UBO
 #' @author Miquel De \enc{Cáceres}{Caceres}, CREAF
@@ -68,6 +71,21 @@
 #' cent_cyclesToy <- centerTrajectories(cyclesToy)
 #' cyclePCoA(cent_cyclesToy, centered = TRUE)
 #' 
+#' #Cyclical trajectory with two reference points
+#' cyclicalTrajToyRef <- defineTrajectories(d = dist(rbind(matToy, c(0, 1), c(1.5, -1))),
+#'                                          sites = c(sitesToy, NA, NA),
+#'                                          times = c(timesToy, NA, NA),
+#'                                          reference = c(rep(NA, length(timesToy)), "Ref A", "Ref B"))
+#' 
+#' #Reference points are displayed if they are kept when extracting cycles
+#' #or fixed date trajectories:
+#' cyclePCoA(extractCycles(x = cyclicalTrajToyRef,
+#'                         cycleDuration = cycleDurationToy,
+#'                         drop_reference = FALSE))
+#' fixedDateTrajectoryPCoA(extractFixedDateTrajectories(x = cyclicalTrajToyRef,
+#'                                                      cycleDuration = cycleDurationToy,
+#'                                                      drop_reference = FALSE))
+#' 
 #' 
 #' @param x The full output of function \code{\link{extractCycles}} or \code{\link{extractFixedDateTrajectories}} as appropriate, an object of class \code{\link{cycles}} or \code{\link{fd.trajectories}}.
 #' @param centered Boolean. Have the cycles been centered? Default to FALSE.
@@ -77,6 +95,7 @@
 #' @param print.init.points A boolean flag to indicate whether an initial point at the start of cycles should be printed (useful to spot the start of cycles in graphs containing many trajectories).
 #' @param cex.init.points The size of initial points.
 #' @param axes The pair of principal coordinates to be plotted.
+#' @param ref.pch,ref.col,ref.cex Symbol, color and size (also used for labels) of reference points (if any).
 #' @param ... Additional parameters for function \code{\link{arrows}}.
 #' @export
 cyclePCoA <- function (x, 
@@ -86,10 +105,15 @@ cyclePCoA <- function (x,
                        print.names=FALSE,
                        print.init.points=FALSE,
                        cex.init.points=1,
-                       axes=c(1,2), ...)
+                       axes=c(1,2), 
+                       ref.pch = 19, ref.col = "black", ref.cex = 1, ...)
 {
   if (!inherits(x, "cycles"))
     stop ("cyclePCoA takes as main input the whole output of function extractCycles")
+  #reference points (if any) are included in the PCoA but not in cycle drawing
+  refs <- .referenceIndices(x)
+  dfull <- as.matrix(x$d)
+  x <- .dropReference(x)
   
   if ((!is.null(sites.colors)) & (!is.null(cycles.colors)))
     stop ("arguments sites.colors and cycles.colors cannot be used together")
@@ -107,7 +131,7 @@ cyclePCoA <- function (x,
   
   #first isolate the subset of the data on which the PCoA must be performed
   if (centered){
-    D <- x$d
+    D <- as.dist(dfull[c(refs$traj, refs$ref), c(refs$traj, refs$ref)])
     PCoA <- cmdscale(D,eig=TRUE, add=TRUE, k=nrow(as.matrix(D))-1)
     
     metadataD <- x$metadata
@@ -133,7 +157,7 @@ cyclePCoA <- function (x,
     }
     selec <- sort(c(selec,which(x$metadata$internal)))#and add all internal ecological states
     
-    D <- as.dist(as.matrix(x$d)[selec,selec])
+    D <- as.dist(dfull[c(refs$traj[selec], refs$ref), c(refs$traj[selec], refs$ref)])
     
     PCoA <- cmdscale(D,eig=TRUE, add=TRUE, k=nrow(as.matrix(D))-1)
     
@@ -141,10 +165,13 @@ cyclePCoA <- function (x,
   }
   
   #Plotting
-  xp <- PCoA$points[,axes[1]]
-  yp <- PCoA$points[,axes[2]]
+  xall <- PCoA$points[,axes[1]]
+  yall <- PCoA$points[,axes[2]]
+  ntraj <- length(xall) - length(refs$ref)
+  xp <- xall[seq_len(ntraj)]
+  yp <- yall[seq_len(ntraj)]
   
-  plot(xp,yp, type="n", asp=1, xlab=paste0("PCoA ",axes[1]," (", round(100*PCoA$eig[axes[1]]/sum(PCoA$eig)),"%)"), 
+  plot(xall,yall, type="n", asp=1, xlab=paste0("PCoA ",axes[1]," (", round(100*PCoA$eig[axes[1]]/sum(PCoA$eig)),"%)"), 
        ylab=paste0("PCoA ",axes[2]," (", round(100*PCoA$eig[axes[2]]/sum(PCoA$eig)),"%)"))
   
   for (i in 1:length(unique(metadataD$sites))){
@@ -238,6 +265,11 @@ cyclePCoA <- function (x,
       
     }
   }
+  #Draw reference points
+  if (length(refs$ref)>0){
+    .drawReferencePoints(xall[-seq_len(ntraj)], yall[-seq_len(ntraj)], refs$labels, 
+                         rep(TRUE, length(refs$ref)), ref.pch, ref.col, ref.cex)
+  }
   invisible(PCoA)
 }
 
@@ -249,6 +281,7 @@ cyclePCoA <- function (x,
 #' @param print.names A boolean flag to indicate whether the names of cycles or fixed-date trajectories should be printed.
 #' @param add.cyclicalTrajectory A boolean flag to indicate whether the original cyclical trajectory should also be drawn as background.
 #' @param axes The pair of principal coordinates to be plotted.
+#' @param ref.pch,ref.col,ref.cex Symbol, color and size (also used for labels) of reference points (if any).
 #' @param ... Additional parameters for function \code{\link{arrows}}.
 #' @export
 fixedDateTrajectoryPCoA <- function (x,
@@ -256,10 +289,15 @@ fixedDateTrajectoryPCoA <- function (x,
                                      sites.lty=NULL,
                                      print.names=FALSE,
                                      add.cyclicalTrajectory=TRUE,
-                                     axes=c(1,2),...)
+                                     axes=c(1,2),
+                                     ref.pch = 19, ref.col = "black", ref.cex = 1, ...)
 {
   if (!inherits(x, "fd.trajectories"))
     stop ("fixedDateTrajectoryPCoA takes as main input the whole output of function extractFixedDateTrajectories")
+  #reference points (if any) are included in the PCoA but not in trajectory drawing
+  refs <- .referenceIndices(x)
+  dfull <- as.matrix(x$d)
+  x <- .dropReference(x)
   
   if (!is.null(sites.lty)){
     if (length(sites.lty)!=length(unique(x$metadata$sites)))
@@ -270,15 +308,18 @@ fixedDateTrajectoryPCoA <- function (x,
     names(sites.lty) <- unique(x$metadata$sites)
   }
   
-  D <- x$d
+  D <- as.dist(dfull[c(refs$traj, refs$ref), c(refs$traj, refs$ref)])
   PCoA <- cmdscale(D,eig=TRUE, add=TRUE, k=nrow(as.matrix(D))-1)
   metadataD <- x$metadata
   
   #Plotting
-  x <- PCoA$points[,axes[1]]
-  y <- PCoA$points[,axes[2]]
+  xall <- PCoA$points[,axes[1]]
+  yall <- PCoA$points[,axes[2]]
+  ntraj <- length(xall) - length(refs$ref)
+  x <- xall[seq_len(ntraj)]
+  y <- yall[seq_len(ntraj)]
   
-  plot(x,y, type="n", asp=1, xlab=paste0("PCoA ",axes[1]," (", round(100*PCoA$eig[axes[1]]/sum(PCoA$eig)),"%)"), 
+  plot(xall,yall, type="n", asp=1, xlab=paste0("PCoA ",axes[1]," (", round(100*PCoA$eig[axes[1]]/sum(PCoA$eig)),"%)"), 
        ylab=paste0("PCoA ",axes[2]," (", round(100*PCoA$eig[axes[2]]/sum(PCoA$eig)),"%)"))
   
   #Build the color palette:
@@ -326,6 +367,11 @@ fixedDateTrajectoryPCoA <- function (x,
         text(x=xarrows[1],y=yarrows[1],j,col=colorsfdTi[j])
       }
     }
+  }
+  #Draw reference points
+  if (length(refs$ref)>0){
+    .drawReferencePoints(xall[-seq_len(ntraj)], yall[-seq_len(ntraj)], refs$labels, 
+                         rep(TRUE, length(refs$ref)), ref.pch, ref.col, ref.cex)
   }
   invisible(PCoA)
 }

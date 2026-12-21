@@ -18,7 +18,8 @@ extractCycles(
   dates = NULL,
   startdate = NA,
   externalBoundary = "end",
-  minEcolStates = 3
+  minEcolStates = 3,
+  drop_reference = TRUE
 )
 
 extractFixedDateTrajectories(
@@ -27,7 +28,8 @@ extractFixedDateTrajectories(
   dates = NULL,
   fixedDate = NULL,
   namesFixedDate = NULL,
-  minEcolStates = 2
+  minEcolStates = 2,
+  drop_reference = TRUE
 )
 
 cycleConvexity(
@@ -73,6 +75,8 @@ cycleMetrics(
 \item{externalBoundary}{An optional string, either \code{"end"} or \code{"start"}, indicating whether the start or end of the cycles must be considered "external". Defaults to \code{"end"}.}
 
 \item{minEcolStates}{An optional integer indicating the minimum number of ecological states to return a fixed-date trajectory. Fixed-date trajectories comprising less ecological states than minEcolStates are discarded and do not appear in the output of the function. Defaults to 2.}
+
+\item{drop_reference}{A boolean flag to indicate whether reference points (see \code{reference} in \code{\link{defineTrajectories}}) should be dropped from the output of \code{extractCycles} and \code{extractFixedDateTrajectories}. If \code{FALSE}, reference points are kept at the end of the output (with missing values in all metadata columns except \code{reference}), so that they can be used in \code{\link{trajectoryReferenceComparison}}. Other functions drop reference points from their input.}
 
 \item{fixedDate}{An optional vector of dates for which fixed-date trajectories must be computed. Defaults to \code{unique(dates)}, resulting in returning all possible fixed-date trajectories.}
 

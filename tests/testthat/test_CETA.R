@@ -83,3 +83,77 @@ test_that("Cycles can be build, subset and analyzed",{
 })
 
 
+
+# Cyclical trajectory with two reference points
+refsToy <- rbind(c(0, 1), c(1.5, -1))
+xToyRef <- defineTrajectories(dist(rbind(matToy, refsToy)),
+                              sites = c(sitesToy, NA, NA),
+                              times = c(timesToy, NA, NA),
+                              reference = c(rep(NA, length(timesToy)), "Ref A", "Ref B"))
+
+test_that("Cyclical functions drop reference points by default",{
+  expect_equal(extractCycles(xToyRef, cycleDurationToy), extractCycles(xToy, cycleDurationToy))
+  expect_equal(extractFixedDateTrajectories(xToyRef, cycleDurationToy), 
+               extractFixedDateTrajectories(xToy, cycleDurationToy))
+  # 'dates' can include values for reference points
+  datesRef <- c(datesToy, NA, NA)
+  expect_equal(extractCycles(xToyRef, cycleDurationToy, dates = datesRef), 
+               extractCycles(xToy, cycleDurationToy, dates = datesToy))
+  expect_equal(extractFixedDateTrajectories(xToyRef, cycleDurationToy, dates = datesRef), 
+               extractFixedDateTrajectories(xToy, cycleDurationToy, dates = datesToy))
+  expect_equal(cycleConvexity(xToyRef, cycleDurationToy, dates = datesRef), 
+               cycleConvexity(xToy, cycleDurationToy, dates = datesToy))
+  expect_equal(cycleShifts(xToyRef, cycleDurationToy, dates = datesRef), 
+               cycleShifts(xToy, cycleDurationToy, dates = datesToy))
+  expect_equal(cycleMetrics(xToyRef, cycleDurationToy, dates = datesRef), 
+               cycleMetrics(xToy, cycleDurationToy, dates = datesToy))
+})
+
+test_that("Cycles and fixed date trajectories can keep reference points",{
+  for(startdate in c(NA, 0.5)) { # 0.5 forces interpolation of cycle boundaries
+    cyc <- extractCycles(xToyRef, cycleDurationToy, startdate = startdate, drop_reference = FALSE)
+    cyc0 <- extractCycles(xToy, cycleDurationToy, startdate = startdate)
+    n0 <- nrow(cyc0$metadata)
+    expect_s3_class(cyc, "cycles")
+    expect_equal(cyc$metadata$reference, c(rep(NA, n0), "Ref A", "Ref B"))
+    expect_equal(cyc$metadata[1:n0, names(cyc0$metadata)], cyc0$metadata)
+    expect_equal(as.matrix(cyc$d)[1:n0, 1:n0], as.matrix(cyc0$d), ignore_attr = TRUE)
+    if(!is.null(cyc0$interpolationInfo)) expect_equal(cyc$interpolationInfo[1:n0], cyc0$interpolationInfo)
+    # Other functions drop reference points
+    expect_equal(trajectoryLengths(cyc), trajectoryLengths(cyc0))
+    png(tempfile())
+    pcoa <- cyclePCoA(cyc)
+    pcoa0 <- cyclePCoA(cyc0)
+    dev.off()
+    # Reference points are added as last rows of the PCoA (external duplicates are excluded)
+    expect_equal(nrow(pcoa$points), nrow(pcoa0$points) + 2)
+    # Distances to reference points (including interpolated states) are exact Euclidean distances
+    res <- trajectoryReferenceComparison(cyc)
+    expect_equal(nrow(res$distances), n0)
+    expect_named(res$distances, c(names(cyc0$metadata), "Ref A", "Ref B"))
+    px <- approx(timesToy, matToy[,1], res$distances$times)$y
+    py <- approx(timesToy, matToy[,2], res$distances$times)$y
+    expect_equal(res$distances[["Ref A"]], sqrt((px - refsToy[1,1])^2 + (py - refsToy[1,2])^2))
+    expect_equal(res$distances[["Ref B"]], sqrt((px - refsToy[2,1])^2 + (py - refsToy[2,2])^2))
+    expect_equal(rowSums(res$memberships[, c("Ref A", "Ref B")]), rep(1, n0))
+  }
+  
+  fd <- extractFixedDateTrajectories(xToyRef, cycleDurationToy, drop_reference = FALSE)
+  fd0 <- extractFixedDateTrajectories(xToy, cycleDurationToy)
+  n0 <- nrow(fd0$metadata)
+  expect_s3_class(fd, "fd.trajectories")
+  expect_equal(fd$metadata$reference, c(rep(NA, n0), "Ref A", "Ref B"))
+  expect_equal(fd$metadata[1:n0, names(fd0$metadata)], fd0$metadata, ignore_attr = TRUE)
+  expect_equal(as.matrix(fd$d)[1:n0, 1:n0], as.matrix(fd0$d), ignore_attr = TRUE)
+  expect_equal(trajectoryLengths(fd), trajectoryLengths(fd0))
+  png(tempfile())
+  pcoa <- fixedDateTrajectoryPCoA(fd)
+  dev.off()
+  expect_equal(nrow(pcoa$points), n0 + 2)
+  # Distances among PCoA coordinates (Euclidean data) reproduce input distances, including reference points
+  expect_equal(as.vector(dist(pcoa$points)), as.vector(fd$d), tolerance = 1e-6)
+  res <- trajectoryReferenceComparison(fd)
+  expect_named(res$distances, c(names(fd0$metadata), "Ref A", "Ref B"))
+  dfull <- as.matrix(xToyRef$d)
+  expect_equal(res$distances[["Ref A"]], unname(dfull[match(fd0$metadata$times, timesToy), 32]))
+})

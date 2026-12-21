@@ -3,12 +3,13 @@
 #' Extracts the distances from each trajectory state to each of the reference points included in a trajectory object,
 #' and calculates the fuzzy membership of trajectory states to reference points.
 #'
-#' @param x An object of class \code{\link{trajectories}} including reference points (i.e. created using argument \code{reference} in \code{\link{defineTrajectories}}).
+#' @param x An object of class \code{\link{trajectories}} including reference points (i.e. created using argument \code{reference} in \code{\link{defineTrajectories}}). 
+#' Cycles or fixed-date trajectories including reference points can also be used (see argument \code{drop_reference} in \code{\link{extractCycles}} and \code{\link{extractFixedDateTrajectories}}).
 #' @param m Fuzzy membership exponent (a number larger than 1). Larger values produce fuzzier memberships.
 #'
 #' @returns A list with the following elements:
 #' \itemize{
-#'   \item{\code{distances}: A data frame with columns \code{sites}, \code{surveys} and \code{times} identifying trajectory states, followed by one column per reference point (named using reference labels) containing the distance from each trajectory state to the reference point.}
+#'   \item{\code{distances}: A data frame with the metadata columns of \code{x} identifying trajectory states (e.g. \code{sites}, \code{surveys} and \code{times}, plus \code{cycles}, \code{dates} and \code{internal} in the case of cycles), followed by one column per reference point (named using reference labels) containing the distance from each trajectory state to the reference point.}
 #'   \item{\code{memberships}: A data frame with the same structure as \code{distances}, but containing fuzzy memberships of trajectory states to reference points (memberships add up to one for each trajectory state).}
 #' }
 #'
@@ -18,8 +19,11 @@
 #' \deqn{u_{ij} = \frac{1}{\sum_{k}{(d^2_{ij}/d^2_{ik})^{1/(m-1)}}}}
 #' where \eqn{d^2_{ij}} is the squared distance between trajectory state \eqn{i} and reference point \eqn{j} and the sum is over all reference points.
 #' A trajectory state that coincides with one (or more) reference points has membership one to that reference point (shared equally if it coincides with several).
+#' 
+#' In the case of cycles, ecological states at cycle boundaries are included once per cycle (and may correspond to interpolated states),
+#' so that the output includes column \code{internal} to distinguish internal from external ecological states.
 #'
-#' @seealso \code{\link{defineTrajectories}}, \code{\link{trajectoryPCoA}}
+#' @seealso \code{\link{defineTrajectories}}, \code{\link{trajectoryPCoA}}, \code{\link{extractCycles}}
 #' @export
 #' @examples
 #' #Description of entities and surveys
@@ -43,6 +47,22 @@
 #' trajectoryPCoA(x_ref, traj.colors = c("black", "red"))
 #'
 #' trajectoryReferenceComparison(x_ref)
+#' 
+#' # Cyclical trajectory with two reference points
+#' timesToy <- 0:30
+#' xyToy <- cbind(sin((timesToy*2*pi)/10)+0.05*timesToy, 
+#'                cos((timesToy*2*pi)/10))
+#' xyToy_ref <- rbind(xyToy, c(0, 1), c(1.5, -1))
+#' cyclicalToy <- defineTrajectories(dist(xyToy_ref), 
+#'                                   sites = c(rep("A", 31), NA, NA),
+#'                                   times = c(timesToy, NA, NA),
+#'                                   reference = c(rep(NA, 31), "Ref A", "Ref B"))
+#' 
+#' # Extract cycles keeping reference points
+#' cyclesToy <- extractCycles(cyclicalToy, cycleDuration = 10, 
+#'                            drop_reference = FALSE)
+#' res <- trajectoryReferenceComparison(cyclesToy)
+#' head(res$memberships)
 trajectoryReferenceComparison <- function(x, m = 2) {
   if(!inherits(x, "trajectories")) stop("'x' should be of class `trajectories`")
   if(!is.numeric(m) || length(m)!=1 || is.na(m) || m <= 1) stop("'m' should be a single number larger than 1")
@@ -68,7 +88,7 @@ trajectoryReferenceComparison <- function(x, m = 2) {
     }
   }
 
-  states <- x$metadata[!isref, c("sites", "surveys", "times")]
+  states <- x$metadata[!isref, names(x$metadata) != "reference", drop = FALSE]
   row.names(states) <- NULL
   colnames(dmat) <- refIDs
   colnames(umat) <- refIDs

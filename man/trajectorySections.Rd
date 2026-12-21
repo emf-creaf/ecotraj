@@ -15,7 +15,8 @@ extractTrajectorySections(
   tend,
   BCstart,
   BCend,
-  namesTS = 1:length(Traj)
+  namesTS = 1:length(Traj),
+  drop_reference = TRUE
 )
 }
 \arguments{
@@ -32,6 +33,8 @@ extractTrajectorySections(
 \item{BCend}{A vector of end boundary conditions (either \code{"internal"} or \code{"external"}) for each of the desired trajectory sections (see details).}
 
 \item{namesTS}{An optional vector giving a name for each of the desired trajectory sections (by default trajectory sections are simply numbered).}
+
+\item{drop_reference}{A boolean flag to indicate whether reference points (see \code{reference} in \code{\link{defineTrajectories}}) should be dropped. If \code{FALSE}, reference points are kept in the output (with missing values in \code{sections}, \code{surveys}, \code{times} and \code{internal}), and distances from interpolated ecological states to reference points are also calculated.}
 }
 \value{
 Function \code{extractTrajectorySections} returns the base information needed to describe trajectory sections. Its outputs are meant to be used as inputs for other ETA functions in order to obtain desired metrics. Importantly, within trajectory sections, ecological states can be considered "internal" or "external" and may necessitate special treatment (see details). Function \code{extractTrajectorySections} returns an object of class \code{\link{sections}} containing:

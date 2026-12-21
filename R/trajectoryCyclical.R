@@ -176,23 +176,27 @@
 #' @param startdate An optional value indicating at which date the cycles must begin. Must be in the same units as times. Defaults to \code{min(dates)}.
 #' @param externalBoundary An optional string, either \code{"end"} or \code{"start"}, indicating whether the start or end of the cycles must be considered "external". Defaults to \code{"end"}.
 #' @param minEcolStates An optional integer indicating the minimum number of ecological states to return a cycle. Cycle comprising less ecological states than minEcolStates are discarded and do not appear in the output of the function. Defaults to 3.
+#' @param drop_reference A boolean flag to indicate whether reference points (see \code{reference} in \code{\link{defineTrajectories}}) should be dropped from the output of \code{extractCycles} and \code{extractFixedDateTrajectories}. If \code{FALSE}, reference points are kept at the end of the output (with missing values in all metadata columns except \code{reference}), so that they can be used in \code{\link{trajectoryReferenceComparison}}. Other functions drop reference points from their input.
 #' @export
 extractCycles <- function(x,
                           cycleDuration,
                           dates = NULL,
                           startdate = NA,
                           externalBoundary = "end",
-                          minEcolStates = 3)
+                          minEcolStates = 3,
+                          drop_reference = TRUE)
 {
   if(!inherits(x, "trajectories")) stop("'x' should be of class `trajectories`")
-  x <- .dropReference(x)
+  dates <- .dropReferenceValues(x, dates)
+  # Cycles are determined without reference points
+  xt <- .dropReference(x)
   if(inherits(x, "fd.trajectories")) stop("'x' should NOT be of class `fd.trajectories`")
   if(inherits(x, "cycles")) stop("'x' should NOT be of class `cycles`")
   if(inherits(x, "sections")) stop("'x' should NOT be of class `sections`")
   
-  d <- x$d
-  sites <- x$metadata$sites
-  times <- x$metadata$times
+  d <- xt$d
+  sites <- xt$metadata$sites
+  times <- xt$metadata$times
   
   if(is.null(dates)) dates <- times%%cycleDuration
   if(is.na(startdate)) startdate <- min(dates)
@@ -255,10 +259,12 @@ extractCycles <- function(x,
   }
   
   #Now feed this into extractTrajectorySections
-  output <- extractTrajectorySections(x,
+  #(reference points, if kept, are appended at the end by extractTrajectorySections)
+  output <- extractTrajectorySections(if(drop_reference) xt else x,
                                       Traj,
                                       tstart,tend,BCstart,BCend,
-                                      namesTS=namesCycles)
+                                      namesTS=namesCycles,
+                                      drop_reference = drop_reference)
   
   #Add dates to the output
   offset <- tapply((times%%cycleDuration-dates%%cycleDuration),sites,min)#computing a potential offset between times and dates (the min function here is just to give a singular output, the values should be the same for a given site)
@@ -266,14 +272,17 @@ extractCycles <- function(x,
   dates <- rep(NA,nrow(output$metadata))
   
   for (i in unique(sites)){
-    dates[output$metadata$sites==i] <- ((output$metadata$times[output$metadata$sites==i]%%cycleDuration)-offset[i])%%cycleDuration
+    seli <- which(output$metadata$sites==i)
+    dates[seli] <- ((output$metadata$times[seli]%%cycleDuration)-offset[i])%%cycleDuration
   }
+  reference <- output$metadata$reference
   output$metadata <- data.frame(sites = output$metadata$sites,
                                 cycles = output$metadata$sections,
                                 surveys = output$metadata$surveys,
                                 times = output$metadata$times,
                                 dates = dates,
                                 internal = output$metadata$internal)
+  if(!is.null(reference)) output$metadata$reference <- reference
   
   class(output) <- c("cycles","trajectories", "list")
   return(output)
@@ -289,18 +298,21 @@ extractFixedDateTrajectories <- function (x,
                                           dates = NULL,
                                           fixedDate = NULL,
                                           namesFixedDate = NULL,
-                                          minEcolStates = 2)
+                                          minEcolStates = 2,
+                                          drop_reference = TRUE)
 {
   if(!inherits(x, "trajectories")) stop("'x' should be of class `trajectories`")
-  x <- .dropReference(x)
   if(inherits(x, "fd.trajectories")) stop("'x' should NOT be of class `fd.trajectories`")
   if(inherits(x, "cycles")) stop("'x' should NOT be of class `cycles`")
   if(inherits(x, "sections")) stop("'x' should NOT be of class `sections`")
+  dates <- .dropReferenceValues(x, dates)
+  # Fixed-date trajectories are determined without reference points
+  xt <- .dropReference(x)
   
-  d <- x$d
-  sites <- x$metadata$sites
-  surveys <- x$metadata$surveys
-  times <- x$metadata$times
+  d <- xt$d
+  sites <- xt$metadata$sites
+  surveys <- xt$metadata$surveys
+  times <- xt$metadata$times
   
   if(is.null(dates)) dates <- times%%cycleDuration
   if(is.null(fixedDate)) fixedDate <- sort(unique(dates%%cycleDuration))
@@ -330,8 +342,18 @@ extractFixedDateTrajectories <- function (x,
   #remove the lines not belonging to any fixed date trajectory
   selec <- is.na(metadata$fdT)==FALSE
   
-  d <- as.matrix(d)
-  d <- d[selec,selec]
+  #reference points (if kept) are appended at the end
+  refsel <- integer(0)
+  if(!drop_reference && !is.null(x$metadata$reference)) {
+    refsel <- which(!is.na(x$metadata$reference))
+  }
+  if(length(refsel)>0) {
+    trajsel <- which(is.na(x$metadata$reference))[selec]
+    d <- as.matrix(x$d)[c(trajsel, refsel), c(trajsel, refsel)]
+  } else {
+    d <- as.matrix(d)
+    d <- d[selec,selec]
+  }
   rownames(d) <- NULL
   colnames(d) <- NULL
   d <- as.dist(d)
@@ -344,6 +366,14 @@ extractFixedDateTrajectories <- function (x,
     surveys[metadata$fdT==i] <- order(order(metadata$times[metadata$fdT==i]))
   }
   metadata$surveys <- surveys
+  if(length(refsel)>0) {
+    nref <- length(refsel)
+    metadata <- rbind(metadata,
+                      data.frame(sites = rep(NA, nref), fdT = rep(NA, nref), surveys = rep(NA, nref),
+                                 times = rep(NA, nref), dates = rep(NA, nref)))
+    metadata$reference <- c(rep(NA, sum(selec)), x$metadata$reference[refsel])
+    row.names(metadata) <- NULL
+  }
   
   #build and return the output
   output <- list()
@@ -365,6 +395,7 @@ cycleConvexity <- function(x,
                            add = TRUE)
 {
   if(!inherits(x, "trajectories")) stop("'x' should be of class `trajectories`")
+  dates <- .dropReferenceValues(x, dates)
   x <- .dropReference(x)
   if(inherits(x, "fd.trajectories")) stop("'x' should NOT be of class `fd.trajectories`")
   if(inherits(x, "cycles")) stop("'x' should NOT be of class `cycles`")
@@ -430,6 +461,7 @@ cycleShifts <- function (x,
                          add = TRUE)
 {
   if(!inherits(x, "trajectories")) stop("'x' should be of class `trajectories`")
+  dates <- .dropReferenceValues(x, dates)
   x <- .dropReference(x)
   if(inherits(x, "fd.trajectories")) stop("'x' should NOT be of class `fd.trajectories`")
   if(inherits(x, "cycles")) stop("'x' should NOT be of class `cycles`")
@@ -559,6 +591,7 @@ cycleMetrics <- function(x,
                          add = TRUE)
 {
   if(!inherits(x, "trajectories")) stop("'x' should be of class `trajectories`")
+  dates <- .dropReferenceValues(x, dates)
   x <- .dropReference(x)
   if(inherits(x, "fd.trajectories")) stop("'x' should NOT be of class `fd.trajectories`")
   if(inherits(x, "cycles")) stop("'x' should NOT be of class `cycles`")

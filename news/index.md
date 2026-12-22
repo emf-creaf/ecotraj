@@ -12,13 +12,19 @@
   functions remove reference points from their input.
 - New function trajectoryReferenceComparison() to calculate distances
   and fuzzy memberships (fuzzy C-means) of trajectory states to
-  reference points.
+  reference points. Reference points sharing the same label are
+  interpreted as a group (envelope), and distances (and memberships) are
+  calculated with respect to the group centroid.
 - Functions extractCycles(), extractFixedDateTrajectories() and
   extractTrajectorySections() gain argument ‘drop_reference’ to keep
   reference points in their output (e.g. to be used in
   trajectoryReferenceComparison()).
 - Functions cyclePCoA() and fixedDateTrajectoryPCoA() display reference
   points, if present in their input.
+- In plotting functions, reference points sharing the same label
+  (groups) are drawn with the same style and labelled once (at the group
+  mean position). Arguments ‘ref.pch’, ‘ref.col’ and ‘ref.cex’ are
+  recycled over groups or matched to group labels if named.
 - Functions smoothTrajectories(), averageTrajectories() and
   interpolateTrajectories() gain argument ‘drop_reference’ to keep
   reference points in their output (reference points do not affect

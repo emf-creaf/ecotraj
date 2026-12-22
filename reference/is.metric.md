@@ -15,8 +15,8 @@ is.metric(x, tol = 1e-04)
 
   Either an object of class `trajectories`, a symmetric
   [`matrix`](https://rdrr.io/r/base/matrix.html) or an object of class
-  [`dist`](https://rpkgs.datanovia.com/factoextra/reference/dist.html)
-  containing the distance values between pairs of ecological states.
+  [`dist`](https://rdrr.io/r/stats/dist.html) containing the distance
+  values between pairs of ecological states.
 
 - tol:
 

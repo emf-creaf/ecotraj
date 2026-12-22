@@ -94,7 +94,9 @@ fixedDateTrajectoryPCoA(
 - ref.pch, ref.col, ref.cex:
 
   Symbol, color and size (also used for labels) of reference points (if
-  any).
+  any). Values are recycled over reference labels (groups), in order of
+  first appearance, or matched to labels if named (see
+  [`trajectoryPlot`](https://emf-creaf.github.io/ecotraj/reference/trajectoryPlot.md)).
 
 - ...:
 

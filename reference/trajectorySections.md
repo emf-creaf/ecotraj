@@ -80,8 +80,7 @@ considered "internal" or "external" and may necessitate special
 treatment (see details). Function `extractTrajectorySections` returns an
 object of class `sections` containing:
 
-- `d`: an object of class
-  [`dist`](https://rpkgs.datanovia.com/factoextra/reference/dist.html),
+- `d`: an object of class [`dist`](https://rdrr.io/r/stats/dist.html),
   the new distance matrix describing the trajectory sections. Ecological
   states may be duplicated in this matrix if trajectory sections
   overlap. As compared to the input matrix, `d` may also present
@@ -113,8 +112,8 @@ object of class `sections` containing:
   user.
 
 Function `interpolateEcolStates` returns an object of class
-[`dist`](https://rpkgs.datanovia.com/factoextra/reference/dist.html)
-including the desired interpolated ecological states.
+[`dist`](https://rdrr.io/r/stats/dist.html) including the desired
+interpolated ecological states.
 
 ## Details
 

@@ -653,6 +653,67 @@ trajectoryReferenceComparison(x_ref, m = 1.2)$memberships
     ## 11     3       3     3 2.023063e-04 9.997977e-01
     ## 12     3       4     4 1.734153e-07 9.999998e-01
 
+Reference ecological conditions are often described using a set of
+ecological states (e.g. several reference sites), rather than a single
+one. When two or more reference points share the same label,
+[`trajectoryReferenceComparison()`](https://emf-creaf.github.io/ecotraj/reference/trajectoryReferenceComparison.md)
+interprets them as a **group** (i.e. a reference envelope, as in
+Ecological Quality Assessment) and calculates the distance from each
+trajectory state to the group centroid. Since centroids are not
+explicitly available, the squared distance between trajectory state
+$`i`$ and the centroid $`c`$ of a group of $`r`$ reference points is
+calculated from distances (as in function
+[`compareToStateEnvelope()`](https://emf-creaf.github.io/ecotraj/reference/referenceEnvelopes.md)):
+``` math
+d^2_{ic} = \frac{1}{r}\sum_{j}{d^2_{ij}} - V
+```
+where the sum is over the reference points of the group and
+$`V = \frac{1}{r^2}\sum_{j<k}{d^2_{jk}}`$ is the variability of the
+group. For example, we can replace “Ref B” by a group of three reference
+points whose centroid is located at the position of the original “Ref
+B”:
+
+``` r
+
+xy_grp <- rbind(xy, c(0.0, 4.0), c(1.8, 0.3), c(2.2, 0.3), c(2.0, 0.9))
+reference_grp <- c(rep(NA, 12), "Ref A", "Ref B", "Ref B", "Ref B")
+x_grp <- defineTrajectories(dist(xy_grp), 
+                            sites = c(entities, rep(NA, 4)), 
+                            surveys = c(surveys, rep(NA, 4)),
+                            reference = reference_grp)
+trajectoryReferenceComparison(x_grp)$distances
+```
+
+    ##    sites surveys times    Ref A     Ref B
+    ## 1      1       1     1 4.000000 2.0615528
+    ## 2      1       2     2 3.000000 2.0615528
+    ## 3      1       3     3 2.000000 2.5000000
+    ## 4      1       4     4 1.000000 3.2015621
+    ## 5      2       1     1 4.007805 1.8200275
+    ## 6      2       2     2 3.010399 1.8200275
+    ## 7      2       3     3 2.549510 1.8027756
+    ## 8      2       4     4 2.236068 1.8027756
+    ## 9      3       1     1 4.031129 1.5811388
+    ## 10     3       2     2 3.041381 1.5811388
+    ## 11     3       3     3 2.926175 1.2500000
+    ## 12     3       4     4 3.354102 0.7071068
+
+Distances to the centroid of “Ref B” are equal to those to the single
+“Ref B” point used before. In plots, reference points of the same group
+are drawn using the same symbol, color and size, and the group label is
+written once, at the mean position of its points. Arguments `ref.pch`,
+`ref.col` and `ref.cex` are recycled over groups (in order of first
+appearance) or matched to group labels if named:
+
+``` r
+
+trajectoryPCoA(x_grp, traj.colors = c("black","red", "blue"), lwd = 2,
+               ref.col = c("Ref A" = "darkgreen", "Ref B" = "orange"), 
+               ref.pch = c(15, 17))
+```
+
+![](IntroductionETA_files/figure-html/pcoa_grp-1.png)
+
 ### 3.5 Reference points in other functions
 
 Reference points are only used for display and comparison. Hence,
@@ -1085,7 +1146,7 @@ legend("topright", col=c("black","red", "blue"),
        legend=c("Trajectory 1", "Trajectory 2", "Trajectory 3"), bty="n", lty=1, lwd = 2)
 ```
 
-![](IntroductionETA_files/figure-html/unnamed-chunk-37-1.png)
+![](IntroductionETA_files/figure-html/unnamed-chunk-38-1.png)
 
 We now build the usual `trajectories` object:
 
@@ -1216,7 +1277,7 @@ function
 trajectoryConvergencePlot(x, type = "both", radius = 2)
 ```
 
-![](IntroductionETA_files/figure-html/unnamed-chunk-44-1.png)
+![](IntroductionETA_files/figure-html/unnamed-chunk-45-1.png)
 
 Where blue colors indicate divergence, symmetric tests are shown using
 solid lines and asymmetric tests are shown in dashed arrows. In this
@@ -1320,7 +1381,7 @@ for an heatmap-like representation:
 trajectoryRMAPlot(RTMA)
 ```
 
-![](IntroductionETA_files/figure-html/unnamed-chunk-49-1.png) In the
+![](IntroductionETA_files/figure-html/unnamed-chunk-50-1.png) In the
 real data example further below, we give more details about the
 interpretation of RTMA labels.
 
@@ -1403,7 +1464,7 @@ text(xret, labels=rep(paste0("s",1:3),3), pos=1)
 legend("topleft", pt.bg=c("black","red","blue"), pch=21, bty="n", legend=c("Trajectory 1", "Trajectory 2", "Trajectory 3"))
 ```
 
-![](IntroductionETA_files/figure-html/unnamed-chunk-51-1.png)
+![](IntroductionETA_files/figure-html/unnamed-chunk-52-1.png)
 
 #### 5.5.2 Distances between trajectories
 
@@ -1498,7 +1559,7 @@ plot(xret, xlab="axis 1", ylab = "axis 2", asp=1, pch=21,
 legend("topleft", pt.bg=c("black","red","blue"), pch=21, bty="n", legend=c("Trajectory 1", "Trajectory 2", "Trajectory 3"))
 ```
 
-![](IntroductionETA_files/figure-html/unnamed-chunk-54-1.png)
+![](IntroductionETA_files/figure-html/unnamed-chunk-55-1.png)
 
 ### 5.6 Dynamic variation
 
@@ -1827,7 +1888,7 @@ plot(avoca_rho, avoca_dir, xlab = "rho(T)", ylab = "dir(T)", type="n")
 text(avoca_rho, avoca_dir, as.character(1:8))
 ```
 
-![](IntroductionETA_files/figure-html/unnamed-chunk-61-1.png)
+![](IntroductionETA_files/figure-html/unnamed-chunk-62-1.png)
 
 ### 6.4 Convergence between trajectories
 
@@ -1951,7 +2012,7 @@ trajectoryConvergencePlot(avoca_x, type = "pairwise.symmetric",
                           traj.names.colors = "white")
 ```
 
-![](IntroductionETA_files/figure-html/unnamed-chunk-64-1.png) where we
+![](IntroductionETA_files/figure-html/unnamed-chunk-65-1.png) where we
 can easily see that all significant pairwise comparisons indicate
 convergence, except for the divergence between plots ‘4’ and ‘5’.
 
@@ -1969,7 +2030,7 @@ trajectoryConvergencePlot(avoca_x, type = "pairwise.asymmetric",
                           traj.names.colors = "white")
 ```
 
-![](IntroductionETA_files/figure-html/unnamed-chunk-65-1.png)
+![](IntroductionETA_files/figure-html/unnamed-chunk-66-1.png)
 
 ### 6.5 Relative Trajectory Movement Assessment (RTMA)
 
@@ -2032,7 +2093,7 @@ trajectoryConvergencePlot(avoca_RTMA,
                           traj.names.colors = "white")
 ```
 
-![](IntroductionETA_files/figure-html/unnamed-chunk-67-1.png) In this
+![](IntroductionETA_files/figure-html/unnamed-chunk-68-1.png) In this
 plot, convergence and divergence tests are interpreted as above but the
 plot displays in addition the results from the dynamic correspondence
 test as two parallel lines. In case of antiparallelism (two trajectories
@@ -2046,7 +2107,7 @@ The alternative way of visualizing RTMA results is with function
 trajectoryRMAPlot(avoca_RTMA)
 ```
 
-![](IntroductionETA_files/figure-html/unnamed-chunk-68-1.png) For
+![](IntroductionETA_files/figure-html/unnamed-chunk-69-1.png) For
 instance, coming back to trajectories from plots ‘4’ and ‘5’, notice
 that RTMA finds a “pursuit” relationship. This corresponds to the
 combination of: 1. A non-significant symmetric convergence test (see

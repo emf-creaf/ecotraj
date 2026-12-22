@@ -158,6 +158,25 @@ test_that("Cycles and fixed date trajectories can keep reference points",{
   expect_equal(res$distances[["Ref A"]], unname(dfull[match(fd0$metadata$times, timesToy), 32]))
 })
 
+test_that("Cyclical plots accept groups of reference points with group styles",{
+  refsGrp <- rbind(c(0, 1), c(1.4, -1), c(1.6, -1), c(1.5, -0.8))
+  xToyGrp <- defineTrajectories(dist(rbind(matToy, refsGrp)),
+                                sites = c(sitesToy, rep(NA, 4)),
+                                times = c(timesToy, rep(NA, 4)),
+                                reference = c(rep(NA, length(timesToy)), "Ref A", rep("Ref B", 3)))
+  cyc <- extractCycles(xToyGrp, cycleDurationToy, drop_reference = FALSE)
+  fd <- extractFixedDateTrajectories(xToyGrp, cycleDurationToy, drop_reference = FALSE)
+  png(tempfile())
+  pcoa <- cyclePCoA(cyc, ref.col = c("Ref B" = "blue", "Ref A" = "darkgreen"), ref.pch = c(15, 17))
+  pcoa_fd <- fixedDateTrajectoryPCoA(fd, ref.col = c("darkgreen", "blue"), ref.cex = 1.5)
+  expect_error(cyclePCoA(cyc, ref.col = c("Ref A" = "red")))
+  pcoa0 <- cyclePCoA(extractCycles(xToy, cycleDurationToy))
+  dev.off()
+  expect_equal(nrow(pcoa$points), nrow(pcoa0$points) + 4)
+  res <- trajectoryReferenceComparison(cyc)
+  expect_named(res$distances, c(names(cyc$metadata)[names(cyc$metadata) != "reference"], "Ref A", "Ref B"))
+})
+
 test_that("Cycles transformed with reference points keep them",{
   cyc <- extractCycles(xToyRef, cycleDurationToy, drop_reference = FALSE)
   for(f in c("averageTrajectories", "smoothTrajectories")) {

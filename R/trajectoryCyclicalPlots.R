@@ -95,7 +95,7 @@
 #' @param print.init.points A boolean flag to indicate whether an initial point at the start of cycles should be printed (useful to spot the start of cycles in graphs containing many trajectories).
 #' @param cex.init.points The size of initial points.
 #' @param axes The pair of principal coordinates to be plotted.
-#' @param ref.pch,ref.col,ref.cex Symbol, color and size (also used for labels) of reference points (if any).
+#' @param ref.pch,ref.col,ref.cex Symbol, color and size (also used for labels) of reference points (if any). Values are recycled over reference labels (groups), in order of first appearance, or matched to labels if named (see \code{\link{trajectoryPlot}}).
 #' @param ... Additional parameters for function \code{\link{arrows}}.
 #' @export
 cyclePCoA <- function (x, 
@@ -281,7 +281,7 @@ cyclePCoA <- function (x,
 #' @param print.names A boolean flag to indicate whether the names of cycles or fixed-date trajectories should be printed.
 #' @param add.cyclicalTrajectory A boolean flag to indicate whether the original cyclical trajectory should also be drawn as background.
 #' @param axes The pair of principal coordinates to be plotted.
-#' @param ref.pch,ref.col,ref.cex Symbol, color and size (also used for labels) of reference points (if any).
+#' @param ref.pch,ref.col,ref.cex Symbol, color and size (also used for labels) of reference points (if any). Values are recycled over reference labels (groups), in order of first appearance, or matched to labels if named (see \code{\link{trajectoryPlot}}).
 #' @param ... Additional parameters for function \code{\link{arrows}}.
 #' @export
 fixedDateTrajectoryPCoA <- function (x,

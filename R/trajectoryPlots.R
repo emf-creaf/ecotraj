@@ -15,6 +15,8 @@
 #' using argument \code{reference} in \code{\link{defineTrajectories}} (reference points participate in the PCoA, since they are part of \code{x$d}).
 #' In both cases, \code{NA} (or empty string) values indicate trajectory states, whereas any other value indicates a reference point and is used as its label.
 #' Values of \code{sites}, \code{surveys} and \code{times} for reference points are ignored, and colors in \code{traj.colors} refer to trajectories only.
+#' Reference points sharing the same label form a group (see \code{\link{trajectoryReferenceComparison}}): they are drawn using the same symbol, color and size, 
+#' and the label is written once, at the mean position of the group points.
 #' 
 #' @encoding UTF-8
 #' @name trajectoryPlot
@@ -70,6 +72,14 @@
 #'                             reference = reference)
 #' trajectoryPCoA(x_ref, 
 #'                traj.colors = c("black","red"), lwd = 2)
+#' 
+#' #Replace "Ref 2" by a group of three reference points, using different colors and symbols
+#' xy_grp <- rbind(xy, c(0.25, 2.5), c(0.9, -0.1), c(1.1, -0.1), c(1, 0.2))
+#' reference_grp <- c(rep(NA, 6), "Ref 1", "Ref 2", "Ref 2", "Ref 2")
+#' trajectoryPlot(xy_grp, c(sites, rep(NA, 4)), c(surveys, rep(NA, 4)), 
+#'                traj.colors = c("black","red"), lwd = 2,
+#'                reference = reference_grp, 
+#'                ref.col = c("Ref 1" = "darkgreen", "Ref 2" = "blue"), ref.pch = c(15, 17))
 #'   
 #' #Should give the same results if surveys are not in order 
 #' #(here we switch surveys for site 2)
@@ -91,7 +101,7 @@
 #' @param survey.labels A boolean flag to indicate whether surveys should be added as text next to arrow endpoints
 #' @param time.labels A boolean flag to indicate whether times should be added as text next to arrow endpoints
 #' @param axes The pair of principal coordinates to be plotted.
-#' @param ref.pch,ref.col,ref.cex Symbol, color and size (also used for labels) of reference points.
+#' @param ref.pch,ref.col,ref.cex Symbol, color and size (also used for labels) of reference points. Values are recycled over reference labels (groups), in order of first appearance, or matched to labels if named.
 #' @param ... Additional parameters for function \code{\link{arrows}}.
 #' @export
 trajectoryPCoA<-function(x, traj.colors = NULL, axes=c(1,2), 
@@ -226,8 +236,29 @@ trajectoryPlot<-function(coords, sites, surveys = NULL, times = NULL, traj.color
   !is.na(reference) & as.character(reference) != ""
 }
 
-# Draws reference points with their labels
+# Resolves a reference point style argument ('v') to one value per reference group ('groups'):
+# named vectors are matched to group labels, unnamed vectors are recycled over groups
+.refStyle <- function(v, groups, argname) {
+  if(!is.null(names(v))) {
+    if(!all(groups %in% names(v))) stop(paste0("'", argname, "' names must include all reference labels"))
+    return(unname(v[groups]))
+  }
+  rep_len(v, length(groups))
+}
+
+# Draws reference points with their labels. Reference points sharing the same label form a group:
+# they are drawn with the same style and the label is written once, at the group's mean position
 .drawReferencePoints <- function(xp, yp, reference, isref, ref.pch, ref.col, ref.cex) {
-  points(xp[isref], yp[isref], pch = ref.pch, col = ref.col, cex = ref.cex)
-  text(xp[isref], yp[isref], labels = as.character(reference[isref]), pos = 3, col = ref.col, cex = ref.cex, xpd = TRUE)
+  x <- xp[isref]
+  y <- yp[isref]
+  labs <- as.character(reference[isref])
+  groups <- unique(labs)
+  idx <- match(labs, groups)
+  pch_g <- .refStyle(ref.pch, groups, "ref.pch")
+  col_g <- .refStyle(ref.col, groups, "ref.col")
+  cex_g <- .refStyle(ref.cex, groups, "ref.cex")
+  points(x, y, pch = pch_g[idx], col = col_g[idx], cex = cex_g[idx])
+  xg <- as.vector(tapply(x, idx, mean))
+  yg <- as.vector(tapply(y, idx, mean))
+  text(xg, yg, labels = groups, pos = 3, col = col_g, cex = cex_g, xpd = TRUE)
 }

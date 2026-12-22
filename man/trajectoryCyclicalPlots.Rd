@@ -52,7 +52,7 @@ fixedDateTrajectoryPCoA(
 
 \item{axes}{The pair of principal coordinates to be plotted.}
 
-\item{ref.pch, ref.col, ref.cex}{Symbol, color and size (also used for labels) of reference points (if any).}
+\item{ref.pch, ref.col, ref.cex}{Symbol, color and size (also used for labels) of reference points (if any). Values are recycled over reference labels (groups), in order of first appearance, or matched to labels if named (see \code{\link{trajectoryPlot}}).}
 
 \item{...}{Additional parameters for function \code{\link{arrows}}.}
 

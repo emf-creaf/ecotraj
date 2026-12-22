@@ -150,6 +150,64 @@ test_that("Trajectory states can be compared to reference points",{
   expect_error(trajectoryReferenceComparison(x_ref, m = 1))
 })
 
+test_that("Reference points sharing a label are compared as a group (centroid)",{
+  entities <- c("1","1","1","2","2","2")
+  surveys <- c(1,2,3,1,2,3)
+  xy <- cbind(c(0, 0, 0, 0.5, 0.5, 1), c(0, 1, 2, 0, 1, 2))
+  # "Ref 1" is a single point; "Ref 2" is a group of three points
+  grp <- rbind(c(0.9, -0.1), c(1.1, -0.1), c(1.2, 0.5))
+  xy_ref <- rbind(xy, c(0.25, 2.5), grp)
+  reference <- c(rep(NA, 6), "Ref 1", rep("Ref 2", 3))
+  x_grp <- defineTrajectories(dist(xy_ref), c(entities, rep(NA, 4)), c(surveys, rep(NA, 4)),
+                              reference = reference)
+  # Labelled reference points are kept (and displayed) as separate points
+  expect_equal(x_grp$metadata$reference, reference)
+  res <- trajectoryReferenceComparison(x_grp)
+  expect_named(res$distances, c("sites", "surveys", "times", "Ref 1", "Ref 2"))
+  # Single point: distance to the point
+  expect_equal(res$distances[["Ref 1"]], sqrt(colSums((t(xy) - c(0.25, 2.5))^2)))
+  # Group: distance to the centroid (Euclidean distances)
+  expect_equal(res$distances[["Ref 2"]], sqrt(colSums((t(xy) - colMeans(grp))^2)))
+  # Same squared distances as compareToStateEnvelope()
+  dg <- dist(rbind(xy, grp))
+  attr(dg, "Labels") <- c(paste0("s", 1:6), paste0("r", 1:3))
+  ce <- compareToStateEnvelope(dg, envelope = paste0("r", 1:3), distances_to_envelope = TRUE)
+  expect_equal(res$distances[["Ref 2"]]^2, ce$SquaredDist[1:6])
+  # Memberships from distances to centroids
+  w <- 1/as.matrix(res$distances[, c("Ref 1", "Ref 2")])^2
+  expect_equal(unname(as.matrix(res$memberships[, c("Ref 1", "Ref 2")])), unname(w/rowSums(w)))
+  # State at the group centroid has full membership to the group
+  x_c <- defineTrajectories(dist(rbind(xy[1:2,], colMeans(grp), c(0.25, 2.5), grp)),
+                            c("1","1","1", rep(NA, 4)), c(1:3, rep(NA, 4)),
+                            reference = c(NA, NA, NA, "Ref 1", rep("Ref 2", 3)))
+  u <- trajectoryReferenceComparison(x_c)$memberships
+  expect_equal(u[["Ref 2"]][3], 1, tolerance = 1e-6)
+})
+
+test_that("Plot styles of reference points are resolved per group",{
+  groups <- c("Ref 1", "Ref 2", "Ref 3")
+  expect_equal(ecotraj:::.refStyle("black", groups, "ref.col"), rep("black", 3))
+  expect_equal(ecotraj:::.refStyle(c(15, 17), groups, "ref.pch"), c(15, 17, 15))
+  expect_equal(ecotraj:::.refStyle(c("Ref 3" = "red", "Ref 1" = "blue", "Ref 2" = "green"), groups, "ref.col"),
+               c("blue", "green", "red"))
+  expect_error(ecotraj:::.refStyle(c("Ref 1" = "blue"), groups, "ref.col"), "ref.col")
+  # Plots with groups of reference points
+  entities <- c("1","1","1","2","2","2")
+  surveys <- c(1,2,3,1,2,3)
+  xy <- cbind(c(0, 0, 0, 0.5, 0.5, 1), c(0, 1, 2, 0, 1, 2))
+  xy_grp <- rbind(xy, c(0.25, 2.5), c(0.9, -0.1), c(1.1, -0.1), c(1, 0.2))
+  reference <- c(rep(NA, 6), "Ref 1", rep("Ref 2", 3))
+  x_grp <- defineTrajectories(dist(xy_grp), c(entities, rep(NA, 4)), c(surveys, rep(NA, 4)),
+                              reference = reference)
+  png(tempfile())
+  expect_no_error(trajectoryPlot(xy_grp, c(entities, rep(NA, 4)), c(surveys, rep(NA, 4)),
+                                 reference = reference, ref.col = c("darkgreen", "blue"), ref.pch = c(15, 17)))
+  pcoa <- trajectoryPCoA(x_grp, ref.col = c("Ref 2" = "blue", "Ref 1" = "darkgreen"), ref.cex = c(1, 1.5))
+  expect_error(trajectoryPCoA(x_grp, ref.pch = c("Ref 1" = 15)))
+  dev.off()
+  expect_equal(nrow(pcoa$points), 10)
+})
+
 test_that("Transformation functions can keep reference points",{
   sites4 <- rep(c("1", "2"), each = 4)
   surveys4 <- rep(1:4, 2)

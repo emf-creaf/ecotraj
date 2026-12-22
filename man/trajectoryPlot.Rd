@@ -45,7 +45,7 @@ trajectoryPlot(
 
 \item{time.labels}{A boolean flag to indicate whether times should be added as text next to arrow endpoints}
 
-\item{ref.pch, ref.col, ref.cex}{Symbol, color and size (also used for labels) of reference points.}
+\item{ref.pch, ref.col, ref.cex}{Symbol, color and size (also used for labels) of reference points. Values are recycled over reference labels (groups), in order of first appearance, or matched to labels if named.}
 
 \item{...}{Additional parameters for function \code{\link{arrows}}.}
 
@@ -78,6 +78,8 @@ In \code{trajectoryPCoA}, they are identified using column \code{reference} in \
 using argument \code{reference} in \code{\link{defineTrajectories}} (reference points participate in the PCoA, since they are part of \code{x$d}).
 In both cases, \code{NA} (or empty string) values indicate trajectory states, whereas any other value indicates a reference point and is used as its label.
 Values of \code{sites}, \code{surveys} and \code{times} for reference points are ignored, and colors in \code{traj.colors} refer to trajectories only.
+Reference points sharing the same label form a group (see \code{\link{trajectoryReferenceComparison}}): they are drawn using the same symbol, color and size,
+and the label is written once, at the mean position of the group points.
 }
 \examples{
 #Description of sites and surveys
@@ -116,6 +118,14 @@ x_ref <- defineTrajectories(dist(xy_ref), sites_ref, surveys_ref,
                             reference = reference)
 trajectoryPCoA(x_ref, 
                traj.colors = c("black","red"), lwd = 2)
+
+#Replace "Ref 2" by a group of three reference points, using different colors and symbols
+xy_grp <- rbind(xy, c(0.25, 2.5), c(0.9, -0.1), c(1.1, -0.1), c(1, 0.2))
+reference_grp <- c(rep(NA, 6), "Ref 1", "Ref 2", "Ref 2", "Ref 2")
+trajectoryPlot(xy_grp, c(sites, rep(NA, 4)), c(surveys, rep(NA, 4)), 
+               traj.colors = c("black","red"), lwd = 2,
+               reference = reference_grp, 
+               ref.col = c("Ref 1" = "darkgreen", "Ref 2" = "blue"), ref.pch = c(15, 17))
   
 #Should give the same results if surveys are not in order 
 #(here we switch surveys for site 2)
